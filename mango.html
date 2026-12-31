@@ -286,8 +286,7 @@
       getFirestore,
       doc,
       getDoc,
-      collection,
-      addDoc,
+      setDoc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -324,13 +323,33 @@
         }
       } catch (_) {}
 
-      await addDoc(collection(db, "leaderboards", "mango", "scores"), {
+      const nextScore = Number(score) || 0;
+      const scoreRef = doc(db, "leaderboards", "mango", "scores", user.uid);
+
+      let bestScore = -1;
+      try {
+        const existing = await getDoc(scoreRef);
+        if (existing.exists()) {
+          bestScore = Number(existing.data().score) || 0;
+        }
+      } catch (_) {}
+
+      if (nextScore >= bestScore) {
+        await setDoc(scoreRef, {
+          uid: user.uid,
+          name: playerName,
+          score: nextScore,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        return { status: "saved", name: playerName, isNewBest: true };
+      }
+
+      await setDoc(scoreRef, {
         uid: user.uid,
         name: playerName,
-        score: Number(score) || 0,
-        createdAt: serverTimestamp()
-      });
-      return { status: "saved", name: playerName };
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      return { status: "saved", name: playerName, isNewBest: false };
     }
 
     var TOPPING_KEYS = new Array("milk", "scoop", "green", "nata");
@@ -905,7 +924,9 @@
       try {
         const res = await submitLeaderboardScore(finalScore);
         if (res.status === "saved") {
-          elResultDesc.textContent = baseDesc + "・已登錄排行榜（" + res.name + "）";
+          elResultDesc.textContent = baseDesc + (res.isNewBest
+            ? "・已更新個人最高分（" + res.name + "）"
+            : "・已同步暱稱，保留更高紀錄（" + res.name + "）");
         } else {
           elResultDesc.textContent = baseDesc + "・訪客模式未登錄排行榜";
         }
