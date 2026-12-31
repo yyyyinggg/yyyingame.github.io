@@ -388,7 +388,6 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    // 在 Firebase Authentication -> 使用者 複製你的 UID 貼進來
     const ADMIN_UIDS = [
       "jXcJdSXQBLX6y4zVjxrUKLlGVcB3"
     ];
@@ -616,16 +615,30 @@
         const q = query(
           collection(db, "leaderboards", selectedBoardId, "scores"),
           orderBy("score", "desc"),
-          limit(10)
+          limit(50)
         );
         const snap = await getDocs(q);
         if (snap.empty) {
           status.textContent = "目前還沒有上榜紀錄，登入後玩一場就能搶頭香！";
           return;
         }
-        status.textContent = "";
+
+        const bestByPlayer = new Map();
         snap.docs.forEach((d) => {
           const item = d.data();
+          const key = item.uid || item.name || d.id;
+          const prev = bestByPlayer.get(key);
+          if (!prev || (Number(item.score) || 0) > (Number(prev.score) || 0)) {
+            bestByPlayer.set(key, item);
+          }
+        });
+
+        const rows = [...bestByPlayer.values()]
+          .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
+          .slice(0, 10);
+
+        status.textContent = "";
+        rows.forEach((item) => {
           const li = document.createElement("li");
           const displayName = formatPlayerName(item.name, item.uid);
           li.textContent = `${displayName} — ${item.score} 分`;
