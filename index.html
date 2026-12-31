@@ -302,13 +302,7 @@
     </header>
 
     <div class="search-wrap" id="search-wrap">
-      <input
-        class="search-input"
-        id="search-input"
-        type="search"
-        placeholder="搜尋遊戲名稱或簡介..."
-        aria-label="搜尋遊戲"
-      >
+      <input class="search-input" id="search-input" type="search" placeholder="搜尋遊戲名稱或簡介..." aria-label="搜尋遊戲">
     </div>
 
     <section class="grid" id="grid"></section>
@@ -346,7 +340,7 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       onAuthStateChanged,
@@ -354,7 +348,7 @@
       signInWithEmailAndPassword,
       updateProfile,
       signOut
-    } from "https://gstatic.com";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -362,7 +356,7 @@
       orderBy,
       limit,
       getDocs
-    } from "https://gstatic.com";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBJ8lBPqpXWTbeZ1Wkq7Qdax9CWVDLnSP0",
@@ -371,258 +365,329 @@
       storageBucket: "game-luner.firebasestorage.app",
       messagingSenderId: "719402109404",
       appId: "1:719402109404:web:007323270db63142b9e719",
-measurementId: "G-KPKYFD3DQT"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const author = {
-name: "yyyyinggg",
-bio: "這裡放我自己做的網頁版小遊戲，想到什麼點子就會做成能直接打開來玩的作品。"
-};
-const games = [
-{
-id: "mango",
-cover: "",
-icon: "🥭",
-title: "芒果小遊戲",
-desc: "點擊卡片馬上開玩。",
-category: "休閒",
-url: "./mango.html"
-},
-{
-id: "game-two",
-cover: "",
-icon: "🎮",
-title: "第二款新遊戲",
-desc: "做好上傳後，把 url 換成檔名就會開啟。",
-category: "益智",
-url: ""
-},
-{
-id: "game-three",
-cover: "",
-icon: "✨",
-title: "第三款新遊戲",
-desc: "可以一直往下複製貼上，數量不限。",
-category: "動作",
-url: ""
-}
-];
-const categories = ["全部", ...new Set(games.map((g) => g.category))];
-let view = "games";
-let current = "全部";
-let keyword = "";
-let selectedBoardId = games[0].id;
-let currentUser = null;
-let isRegisterMode = false;
-const gridEl = document.getElementById("grid");
-const aboutViewEl = document.getElementById("about-view");
-const boardViewEl = document.getElementById("board-view");
-const aboutBtn = document.getElementById("about-btn");
-const boardBtn = document.getElementById("board-btn");
-const searchWrapEl = document.getElementById("search-wrap");
-const searchInputEl = document.getElementById("search-input");
-const catListEl = document.getElementById("cat-list");
-const currentLabelEl = document.getElementById("current-label");
-const drawerEl = document.getElementById("drawer");
-const backdropEl = document.getElementById("backdrop");
-const authOpenBtn = document.getElementById("auth-open-btn");
-const authModal = document.getElementById("auth-modal");
-const authTitle = document.getElementById("auth-title");
-const authNickname = document.getElementById("auth-nickname");
-const authEmail = document.getElementById("auth-email");
-const authPassword = document.getElementById("auth-password");
-const authMsg = document.getElementById("auth-msg");
-const authSubmitBtn = document.getElementById("auth-submit-btn");
-const authToggleBtn = document.getElementById("auth-toggle-btn");
-onAuthStateChanged(auth, (user) => {
-currentUser = user;
-authOpenBtn.textContent = user
-? ${user.displayName || "會員"}（登出）
-: "訪客（登入上榜）";
-});
-authOpenBtn.onclick = async () => {
-if (currentUser) {
-await signOut(auth);
-return;
-}
-authMsg.textContent = "";
-authModal.hidden = false;
-};
-document.getElementById("auth-close-btn").onclick = () => { authModal.hidden = true; };
-document.getElementById("auth-guest-btn").onclick = () => { authModal.hidden = true; };
-authToggleBtn.onclick = () => {
-isRegisterMode = !isRegisterMode;
-authTitle.textContent = isRegisterMode ? "註冊新帳號" : "登入帳號上榜";
-authSubmitBtn.textContent = isRegisterMode ? "建立帳號" : "登入";
-authToggleBtn.textContent = isRegisterMode ? "已有帳號？切回登入" : "還沒有帳號？點此註冊";
-authNickname.hidden = !isRegisterMode;
-authMsg.textContent = "";
-};
-authSubmitBtn.onclick = async () => {
-authMsg.textContent = "";
-const email = authEmail.value.trim();
-const pw = authPassword.value;
-const nick = authNickname.value.trim();
-if (!email || !pw) {
-authMsg.textContent = "請填寫電子郵件與密碼。";
-return;
-}
-try {
-if (isRegisterMode) {
-if (!nick) {
-authMsg.textContent = "請填寫排行榜顯示暱稱。";
-return;
-}
-const cred = await createUserWithEmailAndPassword(auth, email, pw);
-await updateProfile(cred.user, { displayName: nick });
-authOpenBtn.textContent = ${nick}（登出）;
-} else {
-await signInWithEmailAndPassword(auth, email, pw);
-}
-authModal.hidden = true;
-} catch (err) {
-authMsg.textContent = "操作失敗：" + err.code;
-}
-};
-function setMenu(open) {
-drawerEl.classList.toggle("open", open);
-backdropEl.classList.toggle("open", open);
-}
-document.getElementById("menu-btn").onclick = () => setMenu(true);
-document.getElementById("close-btn").onclick = () => setMenu(false);
-backdropEl.onclick = () => setMenu(false);
-aboutBtn.onclick = () => {
-view = "about";
-setMenu(false);
-render();
-};
-boardBtn.onclick = () => {
-view = "board";
-setMenu(false);
-render();
-};
-searchInputEl.oninput = (e) => {
-keyword = e.target.value.trim().toLowerCase();
-render();
-};
-async function renderLeaderboard() {
-const readyGames = games.filter((g) => g.url);
-boardViewEl.innerHTML = `
-遊戲排行榜（前 10 名）
-讀取中...
-回到遊戲列表
-`;
-document.getElementById("board-back-btn").onclick = () => {
-view = "games";
-render();
-};
-const tabsEl = document.getElementById("board-tabs");
-readyGames.forEach((g) => {
-const b = document.createElement("button");
-b.className = g.id === selectedBoardId ? "primary-btn" : "secondary-btn";
-b.textContent = g.title;
-b.onclick = () => {
-selectedBoardId = g.id;
-renderLeaderboard();
-};
-tabsEl.appendChild(b);
-});
-const statusEl = document.getElementById("board-status");
-const listEl = document.getElementById("board-list");
-try {
-const q = query(
-collection(db, "leaderboards", selectedBoardId, "scores"),
-orderBy("score", "desc"),
-limit(10)
-);
-const snap = await getDocs(q);
-if (snap.empty) {
-statusEl.textContent = "目前還沒有上榜紀錄，登入後玩一場就能搶頭香！";
-return;
-}
-statusEl.textContent = "";
-snap.docs.forEach((d) => {
-const item = d.data();
-const li = document.createElement("li");
-li.textContent = ${item.name} — ${item.score} 分;
-listEl.appendChild(li);
-});
-} catch (err) {
-statusEl.textContent = "尚未讀取到資料，請確認 Firestore 資料庫與規則已發布。";
-}
-}
-function render() {
-aboutBtn.classList.toggle("active", view === "about");
-boardBtn.classList.toggle("active", view === "board");
-catListEl.innerHTML = "";
-categories.forEach((cat) => {
-const btn = document.createElement("button");
-btn.className = "menu-item" + (view === "games" && cat === current ? " active" : "");
-btn.textContent = cat;
-btn.onclick = () => {
-view = "games";
-current = cat;
-setMenu(false);
-render();
-};
-catListEl.appendChild(btn);
-});
-searchWrapEl.hidden = view !== "games";
-gridEl.hidden = view !== "games";
-aboutViewEl.hidden = view !== "about";
-boardViewEl.hidden = view !== "board";
-if (view === "about") {
-currentLabelEl.textContent = "目前頁面：作者介紹";
-aboutViewEl.innerHTML = `
-關於 ${author.name}
-${author.bio}
-回到遊戲列表
-`;
-document.getElementById("back-games-btn").onclick = () => {
-view = "games";
-render();
-};
-return;
-}
-if (view === "board") {
-currentLabelEl.textContent = "目前頁面：遊戲排行榜";
-renderLeaderboard();
-return;
-}
-currentLabelEl.textContent = "目前分類：" + current;
-const filtered = games.filter((g) => {
-const matchCat = current === "全部" || g.category === current;
-const matchKey =
-!keyword ||
-g.title.toLowerCase().includes(keyword) ||
-g.desc.toLowerCase().includes(keyword) ||
-g.category.toLowerCase().includes(keyword);
-return matchCat && matchKey;
-});
-gridEl.innerHTML = "";
-if (!filtered.length) {
-gridEl.innerHTML = <p class="empty">找不到符合「${keyword}」的遊戲。</p>;
-return;
-}
-filtered.forEach((g) => {
-const isReady = Boolean(g.url);
-const el = document.createElement(isReady ? "a" : "div");
-el.className = "card" + (isReady ? "" : " soon");
-if (isReady) el.href = g.url;
-const coverHtml = g.cover
-? <img src="${g.cover}" alt="${g.title}封面">
-: g.icon;
-el.innerHTML = `
-${coverHtml}
+      measurementId: "G-KPKYFD3DQT"
+    };
 
-${g.title}
-${g.desc}
-${isReady ? g.category + " · 立即遊玩" : "製作中"}
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-`;
-gridEl.appendChild(el);
-});
-}
-render();
+    const author = {
+      name: "yyyyinggg",
+      bio: "這裡放我自己做的網頁版小遊戲，想到什麼點子就會做成能直接打開來玩的作品。"
+    };
+
+    const games = [
+      {
+        id: "mango",
+        cover: "",
+        icon: "🥭",
+        title: "芒果小遊戲",
+        desc: "點擊卡片馬上開玩。",
+        category: "休閒",
+        url: "./mango.html"
+      },
+      {
+        id: "game-two",
+        cover: "",
+        icon: "🎮",
+        title: "第二款新遊戲",
+        desc: "做好上傳後，把 url 換成檔名就會開啟。",
+        category: "益智",
+        url: ""
+      },
+      {
+        id: "game-three",
+        cover: "",
+        icon: "✨",
+        title: "第三款新遊戲",
+        desc: "可以一直往下複製貼上，數量不限。",
+        category: "動作",
+        url: ""
+      }
+    ];
+
+    const categories = ["全部", ...new Set(games.map((g) => g.category))];
+    let view = "games";
+    let current = "全部";
+    let keyword = "";
+    let selectedBoardId = games[0].id;
+    let currentUser = null;
+    let isRegisterMode = false;
+
+    const gridEl = document.getElementById("grid");
+    const aboutViewEl = document.getElementById("about-view");
+    const boardViewEl = document.getElementById("board-view");
+    const aboutBtn = document.getElementById("about-btn");
+    const boardBtn = document.getElementById("board-btn");
+    const searchWrapEl = document.getElementById("search-wrap");
+    const searchInputEl = document.getElementById("search-input");
+    const catListEl = document.getElementById("cat-list");
+    const currentLabelEl = document.getElementById("current-label");
+    const drawerEl = document.getElementById("drawer");
+    const backdropEl = document.getElementById("backdrop");
+
+    const authOpenBtn = document.getElementById("auth-open-btn");
+    const authModal = document.getElementById("auth-modal");
+    const authTitle = document.getElementById("auth-title");
+    const authNickname = document.getElementById("auth-nickname");
+    const authEmail = document.getElementById("auth-email");
+    const authPassword = document.getElementById("auth-password");
+    const authMsg = document.getElementById("auth-msg");
+    const authSubmitBtn = document.getElementById("auth-submit-btn");
+    const authToggleBtn = document.getElementById("auth-toggle-btn");
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      authOpenBtn.textContent = user
+        ? `${user.displayName || "會員"}（登出）`
+        : "訪客（登入上榜）";
+    });
+
+    authOpenBtn.onclick = async () => {
+      if (currentUser) {
+        await signOut(auth);
+        return;
+      }
+      authMsg.textContent = "";
+      authModal.hidden = false;
+    };
+
+    document.getElementById("auth-close-btn").onclick = () => {
+      authModal.hidden = true;
+    };
+    document.getElementById("auth-guest-btn").onclick = () => {
+      authModal.hidden = true;
+    };
+
+    authToggleBtn.onclick = () => {
+      isRegisterMode = !isRegisterMode;
+      authTitle.textContent = isRegisterMode ? "註冊新帳號" : "登入帳號上榜";
+      authSubmitBtn.textContent = isRegisterMode ? "建立帳號" : "登入";
+      authToggleBtn.textContent = isRegisterMode
+        ? "已有帳號？切回登入"
+        : "還沒有帳號？點此註冊";
+      authNickname.hidden = !isRegisterMode;
+      authMsg.textContent = "";
+    };
+
+    authSubmitBtn.onclick = async () => {
+      authMsg.textContent = "";
+      const email = authEmail.value.trim();
+      const pw = authPassword.value;
+      const nick = authNickname.value.trim();
+
+      if (!email || !pw) {
+        authMsg.textContent = "請填寫電子郵件與密碼。";
+        return;
+      }
+      try {
+        if (isRegisterMode) {
+          if (!nick) {
+            authMsg.textContent = "請填寫排行榜顯示暱稱。";
+            return;
+          }
+          const cred = await createUserWithEmailAndPassword(auth, email, pw);
+          await updateProfile(cred.user, { displayName: nick });
+          authOpenBtn.textContent = `${nick}（登出）`;
+        } else {
+          await signInWithEmailAndPassword(auth, email, pw);
+        }
+        authModal.hidden = true;
+      } catch (err) {
+        authMsg.textContent = "操作失敗：" + err.code;
+      }
+    };
+
+    function setMenu(open) {
+      drawerEl.classList.toggle("open", open);
+      backdropEl.classList.toggle("open", open);
+    }
+
+    document.getElementById("menu-btn").onclick = () => setMenu(true);
+    document.getElementById("close-btn").onclick = () => setMenu(false);
+    backdropEl.onclick = () => setMenu(false);
+
+    aboutBtn.onclick = () => {
+      view = "about";
+      setMenu(false);
+      render();
+    };
+    boardBtn.onclick = () => {
+      view = "board";
+      setMenu(false);
+      render();
+    };
+    searchInputEl.oninput = (e) => {
+      keyword = e.target.value.trim().toLowerCase();
+      render();
+    };
+
+    async function renderLeaderboard() {
+      const readyGames = games.filter((g) => g.url);
+      boardViewEl.innerHTML = "";
+
+      const h = document.createElement("h2");
+      h.textContent = "遊戲排行榜（前 10 名）";
+
+      const tabs = document.createElement("div");
+      tabs.className = "board-tabs";
+      readyGames.forEach((g) => {
+        const b = document.createElement("button");
+        b.className = g.id === selectedBoardId ? "primary-btn" : "secondary-btn";
+        b.textContent = g.title;
+        b.onclick = () => {
+          selectedBoardId = g.id;
+          renderLeaderboard();
+        };
+        tabs.appendChild(b);
+      });
+
+      const status = document.createElement("p");
+      status.textContent = "讀取中...";
+
+      const ol = document.createElement("ol");
+      ol.className = "board-list";
+
+      const back = document.createElement("button");
+      back.className = "primary-btn";
+      back.textContent = "回到遊戲列表";
+      back.onclick = () => {
+        view = "games";
+        render();
+      };
+
+      boardViewEl.append(h, tabs, status, ol, back);
+
+      try {
+        const q = query(
+          collection(db, "leaderboards", selectedBoardId, "scores"),
+          orderBy("score", "desc"),
+          limit(10)
+        );
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          status.textContent = "目前還沒有上榜紀錄，登入後玩一場就能搶頭香！";
+          return;
+        }
+        status.textContent = "";
+        snap.docs.forEach((d) => {
+          const item = d.data();
+          const li = document.createElement("li");
+          li.textContent = `${item.name} — ${item.score} 分`;
+          ol.appendChild(li);
+        });
+      } catch (err) {
+        status.textContent = "尚未讀取到資料，請確認 Firestore 資料庫與規則已發布。";
+      }
+    }
+
+    function render() {
+      aboutBtn.classList.toggle("active", view === "about");
+      boardBtn.classList.toggle("active", view === "board");
+
+      catListEl.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "menu-item" + (view === "games" && cat === current ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          view = "games";
+          current = cat;
+          setMenu(false);
+          render();
+        };
+        catListEl.appendChild(btn);
+      });
+
+      searchWrapEl.hidden = view !== "games";
+      gridEl.hidden = view !== "games";
+      aboutViewEl.hidden = view !== "about";
+      boardViewEl.hidden = view !== "board";
+
+      if (view === "about") {
+        currentLabelEl.textContent = "目前頁面：作者介紹";
+        aboutViewEl.innerHTML = "";
+        const h = document.createElement("h2");
+        h.textContent = `關於 ${author.name}`;
+        const p = document.createElement("p");
+        p.textContent = author.bio;
+        const back = document.createElement("button");
+        back.className = "primary-btn";
+        back.textContent = "回到遊戲列表";
+        back.onclick = () => {
+          view = "games";
+          render();
+        };
+        aboutViewEl.append(h, p, back);
+        return;
+      }
+
+      if (view === "board") {
+        currentLabelEl.textContent = "目前頁面：遊戲排行榜";
+        renderLeaderboard();
+        return;
+      }
+
+      currentLabelEl.textContent = "目前分類：" + current;
+      const filtered = games.filter((g) => {
+        const matchCat = current === "全部" || g.category === current;
+        const matchKey =
+          !keyword ||
+          g.title.toLowerCase().includes(keyword) ||
+          g.desc.toLowerCase().includes(keyword) ||
+          g.category.toLowerCase().includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      gridEl.innerHTML = "";
+      if (!filtered.length) {
+        const p = document.createElement("p");
+        p.className = "empty";
+        p.textContent = `找不到符合「${keyword}」的遊戲。`;
+        gridEl.appendChild(p);
+        return;
+      }
+
+      filtered.forEach((g) => {
+        const isReady = Boolean(g.url);
+        const el = document.createElement(isReady ? "a" : "div");
+        el.className = "card" + (isReady ? "" : " soon");
+        if (isReady) el.href = g.url;
+
+        const cover = document.createElement("div");
+        cover.className = "cover";
+        if (g.cover) {
+          const img = document.createElement("img");
+          img.src = g.cover;
+          img.alt = `${g.title}封面`;
+          cover.appendChild(img);
+        } else {
+          cover.textContent = g.icon;
+        }
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const title = document.createElement("span");
+        title.className = "title";
+        title.textContent = g.title;
+
+        const desc = document.createElement("p");
+        desc.className = "desc";
+        desc.textContent = g.desc;
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = isReady ? `${g.category} · 立即遊玩` : "製作中";
+
+        body.append(title, desc, tag);
+        el.append(cover, body);
+        gridEl.appendChild(el);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
