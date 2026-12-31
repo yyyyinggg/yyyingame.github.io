@@ -90,6 +90,18 @@
     .hero h1 { margin: 0 0 8px; font-size: 22px; }
     .hero p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
 
+    .auth-note {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #8f4700;
+      background: #fff6e5;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      display: inline-block;
+    }
+
     .order-card {
       background: #fff6e5;
       border: 1.5px dashed #dca354;
@@ -155,6 +167,7 @@
       justify-content: center;
     }
 
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-dark); }
 
     .btn.sub {
@@ -186,10 +199,7 @@
       padding: 11px;
     }
 
-    .result-actions {
-      display: grid;
-      gap: 8px;
-    }
+    .result-actions { display: grid; gap: 8px; }
 
     .toast {
       min-height: 22px;
@@ -232,6 +242,7 @@
     <section class="screen active" id="screenStart">
       <div class="hero">
         <h1>聽聲辨熟・愛文芒果冰</h1>
+        <div class="auth-note" id="authStatusNote">身分確認中...</div>
         <p>
           起手無悔：拍下哪一顆就立刻鎖定，不能反悔重選也不能換籃<br />
           拉近音頻：完熟、偏生、過熟的拍擊音頻接近，考驗耳力<br />
@@ -303,9 +314,30 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const authStatusNote = document.getElementById("authStatusNote");
+
     let currentUser = null;
-    onAuthStateChanged(auth, (user) => {
+    let submittingScore = false;
+
+    async function resolvePlayerName(user) {
+      let playerName = user.displayName || "玩家";
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists() && snap.data().displayName) {
+          playerName = snap.data().displayName;
+        }
+      } catch (_) {}
+      return playerName;
+    }
+
+    onAuthStateChanged(auth, async (user) => {
       currentUser = user;
+      if (!user) {
+        authStatusNote.textContent = "訪客模式（不會登錄排行榜）";
+        return;
+      }
+      const name = await resolvePlayerName(user);
+      authStatusNote.textContent = "已登入：" + name + "（僅破紀錄更新）";
     });
 
     async function submitLeaderboardScore(score) {
@@ -315,26 +347,26 @@
       const user = auth.currentUser || currentUser;
       if (!user) return { status: "guest" };
 
-      let playerName = user.displayName || "玩家";
-      try {
-        const snap = await getDoc(doc(db, "users", user.uid));
-        if (snap.exists() && snap.data().displayName) {
-          playerName = snap.data().displayName;
-        }
-      } catch (_) {}
-
+      const playerName = await resolvePlayerName(user);
       const nextScore = Number(score) || 0;
       const scoreRef = doc(db, "leaderboards", "mango", "scores", user.uid);
 
-      let bestScore = -1;
+      let bestScore = null;
       try {
         const existing = await getDoc(scoreRef);
-        if (existing.exists()) {
-          bestScore = Number(existing.data().score) || 0;
+        if (existing.exists() && typeof existing.data().score === "number") {
+          bestScore = existing.data().score;
         }
-      } catch (_) {}
+      } catch (_) {
+        await setDoc(scoreRef, {
+          uid: user.uid,
+          name: playerName,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        return { status: "saved", name: playerName, isNewBest: false, readFallback: true };
+      }
 
-      if (nextScore >= bestScore) {
+      if (bestScore === null || nextScore > bestScore) {
         await setDoc(scoreRef, {
           uid: user.uid,
           name: playerName,
@@ -581,6 +613,8 @@
       updateStepIndicator();
     }
     function startGame() {
+      submittingScore = false;
+      elBtnFinish.disabled = false;
       state.fruitsCut = 0;
       state.ripePicked = 0;
       state.coreHits = 0;
@@ -886,6 +920,10 @@
       drawMangoMountain(ctx, 316, 220, state.cubes, state.toppings, 1);
     }
     async function finishGame() {
+      if (submittingScore) return;
+      submittingScore = true;
+      elBtnFinish.disabled = true;
+
       var finalScore = calculateScore();
       var mistakes = countToppingMistakes();
       var tier = TITLES.at(TITLES.length - 1);
