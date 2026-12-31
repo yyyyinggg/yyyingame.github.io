@@ -10,8 +10,8 @@
       margin: 0;
       padding: 28px 20px 40px;
       font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
-      background: #fff8eb;
-      color: #2b2118;
+      background: #f0f6ff;
+      color: #13294b;
     }
     main { max-width: 960px; margin: 0 auto; }
     header {
@@ -19,16 +19,16 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
     h1 { margin: 0 0 6px; font-size: 2rem; }
-    .subtitle { margin: 0; color: #6f5b47; }
+    .subtitle { margin: 0; color: #476289; }
     .current-label {
       display: inline-block;
       margin-top: 10px;
       font-size: 0.9rem;
       font-weight: 600;
-      color: #92400e;
+      color: #1d4ed8;
     }
     .menu-btn {
       width: 44px;
@@ -40,7 +40,7 @@
       justify-content: center;
       gap: 5px;
       border-radius: 12px;
-      border: 2px solid #f0dfc2;
+      border: 2px solid #c7dcfa;
       background: #fff;
       cursor: pointer;
     }
@@ -49,12 +49,29 @@
       width: 20px;
       height: 2.5px;
       border-radius: 2px;
-      background: #2b2118;
+      background: #13294b;
+    }
+    .search-wrap {
+      margin-bottom: 22px;
+    }
+    .search-input {
+      width: 100%;
+      max-width: 380px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid #c7dcfa;
+      background: #fff;
+      color: #13294b;
+      font-size: 0.96rem;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: #2563eb;
     }
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(43, 33, 24, 0.35);
+      background: rgba(19, 41, 75, 0.35);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -65,24 +82,25 @@
       position: fixed;
       top: 0;
       right: 0;
-      width: 260px;
+      width: 270px;
       height: 100%;
       padding: 22px 18px;
-      background: #fffdf8;
-      border-left: 2px solid #f0dfc2;
+      background: #f8fbff;
+      border-left: 2px solid #c7dcfa;
       transform: translateX(100%);
       transition: transform 0.2s ease;
       z-index: 30;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      overflow-y: auto;
     }
     .drawer.open { transform: translateX(0); }
     .drawer-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       font-weight: 700;
       font-size: 1.05rem;
     }
@@ -90,24 +108,35 @@
       border: none;
       background: transparent;
       font-size: 1.4rem;
-      color: #6f5b47;
+      color: #476289;
       cursor: pointer;
     }
-    .cat-item {
+    .menu-section-title {
+      margin: 10px 4px 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #5d78a0;
+    }
+    .drawer-divider {
+      border: none;
+      border-top: 1.5px solid #d8e6fb;
+      margin: 8px 0;
+    }
+    .menu-item {
       width: 100%;
       text-align: left;
       padding: 10px 14px;
       border-radius: 10px;
       border: 1.5px solid transparent;
       background: transparent;
-      color: #2b2118;
+      color: #13294b;
       font-size: 0.98rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .cat-item:hover { background: #fef3c7; }
-    .cat-item.active {
-      background: #f59e0b;
+    .menu-item:hover { background: #dbeafe; }
+    .menu-item.active {
+      background: #2563eb;
       color: #fff;
     }
     .grid {
@@ -121,16 +150,17 @@
       overflow: hidden;
       border-radius: 16px;
       background: #ffffff;
-      border: 2px solid #f0dfc2;
+      border: 2px solid #c7dcfa;
       color: inherit;
       text-decoration: none;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .card:hover { transform: translateY(-3px); border-color: #f59e0b; }
+    .card:hover { transform: translateY(-3px); border-color: #2563eb; }
     .cover {
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #fef3c7;
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -151,18 +181,41 @@
       flex: 1;
     }
     .title { font-size: 1.15rem; font-weight: 700; }
-    .desc { margin: 0; font-size: 0.92rem; color: #6f5b47; line-height: 1.5; }
+    .desc { margin: 0; font-size: 0.92rem; color: #476289; line-height: 1.5; }
     .tag {
       align-self: flex-start;
       margin-top: auto;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #fef3c7;
-      color: #92400e;
+      background: #dbeafe;
+      color: #1e40af;
       font-size: 0.8rem;
       font-weight: 600;
     }
     .card.soon { opacity: 0.65; border-style: dashed; pointer-events: none; }
+    .about-card {
+      max-width: 640px;
+      padding: 24px;
+      border-radius: 16px;
+      background: #fff;
+      border: 2px solid #c7dcfa;
+      line-height: 1.75;
+    }
+    .about-card h2 { margin: 0 0 10px; font-size: 1.35rem; }
+    .about-card p { margin: 0 0 12px; color: #334e75; }
+    .back-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .empty {
+      color: #476289;
+      font-size: 0.98rem;
+    }
   </style>
 </head>
 <body>
@@ -173,26 +226,45 @@
         <p class="subtitle">點選任一張卡片就能直接開始玩</p>
         <span class="current-label" id="current-label">目前分類：全部</span>
       </div>
-      <button class="menu-btn" id="menu-btn" aria-label="開啟分類選單">
+      <button class="menu-btn" id="menu-btn" aria-label="開啟選單">
         <span></span>
         <span></span>
         <span></span>
       </button>
     </header>
 
+    <div class="search-wrap" id="search-wrap">
+      <input
+        class="search-input"
+        id="search-input"
+        type="search"
+        placeholder="搜尋遊戲名稱或簡介..."
+        aria-label="搜尋遊戲"
+      >
+    </div>
+
     <section class="grid" id="grid"></section>
+    <section class="about-card" id="about-view" hidden></section>
   </main>
 
   <div class="backdrop" id="backdrop"></div>
-  <aside class="drawer" id="drawer" aria-label="遊戲分類">
+  <aside class="drawer" id="drawer" aria-label="網站選單">
     <div class="drawer-head">
-      <span>遊戲分類</span>
+      <span>選單</span>
       <button class="close-btn" id="close-btn" aria-label="關閉選單">×</button>
     </div>
+    <button class="menu-item" id="about-btn">作者介紹</button>
+    <hr class="drawer-divider">
+    <div class="menu-section-title">遊戲分類</div>
     <div id="cat-list"></div>
   </aside>
 
   <script>
+    const author = {
+      name: "yyyyinggg",
+      bio: "這裡放我自己做的網頁版小遊戲，想到什麼點子就會做成能直接打開來玩的作品。"
+    };
+
     const games = [
       {
         cover: "",
@@ -221,9 +293,15 @@
     ];
 
     const categories = ["全部", ...new Set(games.map((g) => g.category))];
+    let view = "games";
     let current = "全部";
+    let keyword = "";
 
     const gridEl = document.getElementById("grid");
+    const aboutViewEl = document.getElementById("about-view");
+    const aboutBtn = document.getElementById("about-btn");
+    const searchWrapEl = document.getElementById("search-wrap");
+    const searchInputEl = document.getElementById("search-input");
     const catListEl = document.getElementById("cat-list");
     const currentLabelEl = document.getElementById("current-label");
     const drawerEl = document.getElementById("drawer");
@@ -238,14 +316,27 @@
     document.getElementById("close-btn").onclick = () => setMenu(false);
     backdropEl.onclick = () => setMenu(false);
 
+    aboutBtn.onclick = () => {
+      view = "about";
+      setMenu(false);
+      render();
+    };
+
+    searchInputEl.oninput = (e) => {
+      keyword = e.target.value.trim().toLowerCase();
+      render();
+    };
+
     function render() {
-      currentLabelEl.textContent = "目前分類：" + current;
+      aboutBtn.classList.toggle("active", view === "about");
+
       catListEl.innerHTML = "";
       categories.forEach((cat) => {
         const btn = document.createElement("button");
-        btn.className = "cat-item" + (cat === current ? " active" : "");
+        btn.className = "menu-item" + (view === "games" && cat === current ? " active" : "");
         btn.textContent = cat;
         btn.onclick = () => {
+          view = "games";
           current = cat;
           setMenu(false);
           render();
@@ -253,30 +344,60 @@
         catListEl.appendChild(btn);
       });
 
-      gridEl.innerHTML = "";
-      games
-        .filter((g) => current === "全部" || g.category === current)
-        .forEach((g) => {
-          const isReady = Boolean(g.url);
-          const el = document.createElement(isReady ? "a" : "div");
-          el.className = "card" + (isReady ? "" : " soon");
-          if (isReady) el.href = g.url;
-          const coverHtml = g.cover
-            ? `<img src="${g.cover}" alt="${g.title}封面">`
-            : g.icon;
-          el.innerHTML = `
-            <div class="cover">${coverHtml}</div>
-            <div class="card-body">
-              <span class="title">${g.title}</span>
-              <p class="desc">${g.desc}</p>
-              <span class="tag">${isReady ? g.category + " · 立即遊玩" : "製作中"}</span>
-            </div>
-          `;
-          gridEl.appendChild(el);
-        });
-    }
+      if (view === "about") {
+        currentLabelEl.textContent = "目前頁面：作者介紹";
+        searchWrapEl.hidden = true;
+        gridEl.hidden = true;
+        aboutViewEl.hidden = false;
+        aboutViewEl.innerHTML = `
+          <h2>關於 ${author.name}</h2>
+          <p>${author.bio}</p>
+          <button class="back-btn" id="back-games-btn">回到遊戲列表</button>
+        `;
+        document.getElementById("back-games-btn").onclick = () => {
+          view = "games";
+          render();
+        };
+        return;
+      }
 
-    render();
-  </script>
-</body>
-</html>
+      currentLabelEl.textContent = "目前分類：" + current;
+      searchWrapEl.hidden = false;
+      gridEl.hidden = false;
+      aboutViewEl.hidden = true;
+
+      const filtered = games.filter((g) => {
+        const matchCat = current === "全部" || g.category === current;
+        const matchKey =
+          !keyword ||
+          g.title.toLowerCase().includes(keyword) ||
+          g.desc.toLowerCase().includes(keyword) ||
+          g.category.toLowerCase().includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      gridEl.innerHTML = "";
+      if (!filtered.length) {
+        gridEl.innerHTML = `<p class="empty">找不到符合「${keyword}」的遊戲。</p>`;
+return;
+}
+filtered.forEach((g) => {
+const isReady = Boolean(g.url);
+const el = document.createElement(isReady ? "a" : "div");
+el.className = "card" + (isReady ? "" : " soon");
+if (isReady) el.href = g.url;
+const coverHtml = g.cover
+? <img src="${g.cover}" alt="${g.title}封面">
+: g.icon;
+el.innerHTML = `
+${coverHtml}
+
+${g.title}
+${g.desc}
+${isReady ? g.category + " · 立即遊玩" : "製作中"}
+
+`;
+gridEl.appendChild(el);
+});
+}
+render();
