@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>我的小遊戲大廳</title>
+  <title>YYYinGame</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -247,11 +247,20 @@
     }
     .board-list {
       margin: 0 0 16px;
-      padding-left: 22px;
+      padding-left: 0;
+      list-style: none;
     }
     .board-list li {
-      padding: 6px 0;
+      padding: 8px 4px;
       border-bottom: 1px solid #e6effc;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .board-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .modal {
       position: fixed;
@@ -333,7 +342,6 @@
     <div id="cat-list"></div>
   </aside>
 
-  <!-- 帳號設定視窗（登入後可改名或登出） -->
   <div class="modal" id="profile-modal" hidden>
     <div class="modal-box">
       <div class="drawer-head">
@@ -601,6 +609,14 @@
       const ol = document.createElement("ol");
       ol.className = "board-list";
 
+      const actions = document.createElement("div");
+      actions.className = "board-actions";
+
+      const refresh = document.createElement("button");
+      refresh.className = "secondary-btn";
+      refresh.textContent = "重新整理";
+      refresh.onclick = () => renderLeaderboard();
+
       const back = document.createElement("button");
       back.className = "primary-btn";
       back.textContent = "回到遊戲列表";
@@ -609,7 +625,8 @@
         render();
       };
 
-      boardViewEl.append(h, tabs, status, ol, back);
+      actions.append(refresh, back);
+      boardViewEl.append(h, tabs, status, ol, actions);
 
       try {
         const q = query(
@@ -638,10 +655,13 @@
           .slice(0, 10);
 
         status.textContent = "";
-        rows.forEach((item) => {
+        rows.forEach((item, idx) => {
           const li = document.createElement("li");
-          const displayName = formatPlayerName(item.name, item.uid);
-          li.textContent = `${displayName} — ${item.score} 分`;
+          const left = document.createElement("span");
+          const right = document.createElement("strong");
+          left.textContent = `#${idx + 1} ${formatPlayerName(item.name, item.uid)}`;
+          right.textContent = `${item.score} 分`;
+          li.append(left, right);
           ol.appendChild(li);
         });
       } catch (err) {
