@@ -388,6 +388,20 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
+    // 在 Firebase Authentication -> 使用者 複製你的 UID 貼進來
+    const ADMIN_UIDS = [
+      "jXcJdSXQBLX6y4zVjxrUKLlGVcB3"
+    ];
+
+    function isAdmin(uid) {
+      return Boolean(uid) && ADMIN_UIDS.includes(uid);
+    }
+
+    function formatPlayerName(name, uid) {
+      const safeName = name || "玩家";
+      return isAdmin(uid) ? `★ ${safeName}` : safeName;
+    }
+
     const author = {
       name: "yyyyinggg",
       bio: "這裡放我自己做的網頁版小遊戲，想到什麼點子就會做成能直接打開來玩的作品。"
@@ -450,7 +464,7 @@
 
     function updateAuthButton() {
       authOpenBtn.textContent = currentUser
-        ? `${currentNickname}（改名 / 登出）`
+        ? `${formatPlayerName(currentNickname, currentUser.uid)}（改名 / 登出）`
         : "Google 登入";
     }
 
@@ -477,7 +491,6 @@
           }, { merge: true });
         }
       } catch (err) {
-        // 如果 Firestore 規則還沒設好，至少先顯示 Google 名稱
         currentNickname = googleName;
       }
       updateAuthButton();
@@ -614,7 +627,8 @@
         snap.docs.forEach((d) => {
           const item = d.data();
           const li = document.createElement("li");
-          li.textContent = `${item.name} — ${item.score} 分`;
+          const displayName = formatPlayerName(item.name, item.uid);
+          li.textContent = `${displayName} — ${item.score} 分`;
           ol.appendChild(li);
         });
       } catch (err) {
