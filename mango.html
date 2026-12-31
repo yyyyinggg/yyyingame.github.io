@@ -310,6 +310,9 @@
     });
 
     async function submitLeaderboardScore(score) {
+      if (typeof auth.authStateReady === "function") {
+        await auth.authStateReady();
+      }
       const user = auth.currentUser || currentUser;
       if (!user) return { status: "guest" };
 
@@ -906,8 +909,9 @@
         } else {
           elResultDesc.textContent = baseDesc + "・訪客模式未登錄排行榜";
         }
-      } catch (_) {
-        elResultDesc.textContent = baseDesc + "・排行榜寫入失敗（請稍後再試）";
+      } catch (err) {
+        const reason = err?.code || err?.message || "未知錯誤";
+        elResultDesc.textContent = baseDesc + "・排行榜寫入失敗（" + reason + "）";
       }
     }
     var lastTs = performance.now();
