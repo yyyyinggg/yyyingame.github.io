@@ -279,7 +279,57 @@
     </section>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBJ8lBPqpXWTbeZ1Wkq7Qdax9CWVDLnSP0",
+      authDomain: "game-luner.firebaseapp.com",
+      projectId: "game-luner",
+      storageBucket: "game-luner.firebasestorage.app",
+      messagingSenderId: "719402109404",
+      appId: "1:719402109404:web:007323270db63142b9e719",
+      measurementId: "G-KPKYFD3DQT"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let currentUser = null;
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+    });
+
+    async function submitLeaderboardScore(score) {
+      const user = auth.currentUser || currentUser;
+      if (!user) return { status: "guest" };
+
+      let playerName = user.displayName || "玩家";
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists() && snap.data().displayName) {
+          playerName = snap.data().displayName;
+        }
+      } catch (_) {}
+
+      await addDoc(collection(db, "leaderboards", "mango", "scores"), {
+        uid: user.uid,
+        name: playerName,
+        score: Number(score) || 0,
+        createdAt: serverTimestamp()
+      });
+      return { status: "saved", name: playerName };
+    }
+
     var TOPPING_KEYS = new Array("milk", "scoop", "green", "nata");
     var TOPPING_NAMES = {
       milk: "煉乳",
@@ -813,7 +863,7 @@
       ctx.textAlign = "left";
       drawMangoMountain(ctx, 316, 220, state.cubes, state.toppings, 1);
     }
-    function finishGame() {
+    async function finishGame() {
       var finalScore = calculateScore();
       var mistakes = countToppingMistakes();
       var tier = TITLES.at(TITLES.length - 1);
@@ -823,9 +873,10 @@
           break;
         }
       }
+      var baseDesc = tier.desc + "（完熟 " + state.ripePicked + "/" + state.fruitsCut + " 顆、切核 " + state.coreHits + " 次、份量 " + state.cubes.length + " 塊、客單誤差 " + mistakes + " 項）";
       elResultTitle.textContent = tier.grade + "｜" + tier.name;
       elResultScore.textContent = finalScore + " / 100";
-      elResultDesc.textContent = tier.desc + "（完熟 " + state.ripePicked + "/" + state.fruitsCut + " 顆、切核 " + state.coreHits + " 次、份量 " + state.cubes.length + " 塊、客單誤差 " + mistakes + " 項）";
+      elResultDesc.textContent = baseDesc + "・正在同步排行榜...";
       rctx.fillStyle = "#fff6e3";
       rctx.fillRect(0, 0, 400, 245);
       rctx.strokeStyle = "#e3be8a";
@@ -847,6 +898,17 @@
       rctx.fillText("份量 " + state.cubes.length + " 塊｜客單誤差 " + mistakes + " 項", 196, 194);
       switchScreen("result");
       playTone(760, 0.16);
+
+      try {
+        const res = await submitLeaderboardScore(finalScore);
+        if (res.status === "saved") {
+          elResultDesc.textContent = baseDesc + "・已登錄排行榜（" + res.name + "）";
+        } else {
+          elResultDesc.textContent = baseDesc + "・訪客模式未登錄排行榜";
+        }
+      } catch (_) {
+        elResultDesc.textContent = baseDesc + "・排行榜寫入失敗（請稍後再試）";
+      }
     }
     var lastTs = performance.now();
     function loop(ts) {
