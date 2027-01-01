@@ -15,6 +15,7 @@
       --accent: #e67e22;
       --accent-dark: #a8540b;
       --mint: #2b7a5b;
+      --danger: #c0392b;
       --border: #e5caa3;
       --shadow: 0 16px 38px rgba(68, 39, 15, 0.16);
     }
@@ -180,19 +181,9 @@
     .app.cutting-mode .station-hint,
     .app.cutting-mode .controls { display: none; }
 
-    /* 水果種類選擇列（只在砧板且非切果模式顯示） */
-    .fruit-picker-zone {
-      display: none;
-      gap: 6px;
-    }
-    .app.at-board:not(.cutting-mode) .fruit-picker-zone {
-      display: grid;
-    }
-    .fruit-picker-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-    }
+    .fruit-picker-zone { display: none; gap: 6px; }
+    .app.at-board:not(.cutting-mode) .fruit-picker-zone { display: grid; }
+    .fruit-picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     .fruit-choice-btn {
       border: 1.5px solid #ddb886;
       background: #fffaf0;
@@ -203,22 +194,12 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .fruit-choice-btn.active {
-      border-color: var(--mint);
-      background: #e3f4e9;
-      color: #19563b;
-    }
-    .fruit-choice-btn.none-btn.active {
-      border-color: #b85d19;
-      background: #ffe8cf;
-      color: #7a3706;
-    }
+    .fruit-choice-btn.active { border-color: var(--mint); background: #e3f4e9; color: #19563b; }
+    .fruit-choice-btn.none-btn.active { border-color: #b85d19; background: #ffe8cf; color: #7a3706; }
 
-    /* 只有走到右側【冰台】才出現淋醬與配料區 */
     .toppings-zone { display: none; gap: 9px; }
     .app.at-toppings:not(.cutting-mode) .toppings-zone { display: grid; }
 
-    /* 只有站在中間【砧板】且在挑果階段才顯示挑果／開切按鈕 */
     .app.at-toppings:not(.cutting-mode) .confirm-pick,
     .app.at-counter:not(.cutting-mode) .confirm-pick { display: none; }
 
@@ -237,6 +218,24 @@
     .station-hint { text-align: center; font-size: 11.5px; font-weight: 800; color: #874607; margin: 5px 0 0; }
     .controls { margin-top: 8px; display: grid; gap: 9px; }
     .panel-label { font-size: 12px; font-weight: 900; color: var(--wood-dark); margin: 2px 2px -2px; }
+
+    .toppings-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dump-btn {
+      border: 1.5px solid #e08a7e;
+      background: #fff1ef;
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
 
     .sauces-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     .sauce-btn {
@@ -272,9 +271,16 @@
     .top-item.active { background: #e3f4e9; border-color: #6ab98e; }
     .top-item.locked { opacity: 0.5; }
     .top-name { font-size: 13px; font-weight: 900; color: #543011; text-align: center; }
-    .top-stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .step-btn {
-      width: 38px;
+
+    .top-add-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .top-count { font-size: 13.5px; font-weight: 900; color: #3c2618; }
+    .add-btn {
+      min-width: 56px;
       height: 36px;
       border: 1.5px solid #deb781;
       background: #fff;
@@ -287,8 +293,7 @@
       align-items: center;
       justify-content: center;
     }
-    .step-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-    .top-count { font-size: 14px; font-weight: 900; text-align: center; flex: 1; }
+    .add-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 
     .btn {
       border: none;
@@ -337,8 +342,8 @@
         <div class="auth-note" id="authStatusNote">身分確認中...</div>
         <p>
           ・<strong>多種冰底</strong>：芒果雪花、草莓雪花、百香果剉冰、宇治抹茶、黑糖剉冰、仙草奶冰<br />
-          ・<strong>先選水果再挑果</strong>：草莓、芒果、百香果任選，也可按「水果都不要」跳過切果<br />
-          ・<strong>分站動線</strong>：左側【櫃檯】接單給餐、中間【砧板】挑果切果、右側【冰台】淋醬放料
+          ・<strong>自選水果</strong>：一開始預設「水果都不要」，自己挑草莓、芒果或百香果再切<br />
+          ・<strong>只加不減＋倒掉重來</strong>：配料只有「+」，做錯直接按「倒掉重來」清空冰碗
         </p>
         <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">拉開鐵門開賣！</button>
       </div>
@@ -369,22 +374,25 @@
 
       <div class="controls">
         <div class="fruit-picker-zone">
-          <div class="panel-label">🍉 1. 先選要切哪種水果（或不要）</div>
+          <div class="panel-label">🍉 1. 先選要切哪種水果（預設：都不要）</div>
           <div class="fruit-picker-grid">
+            <button class="fruit-choice-btn none-btn" type="button" data-fruit="none">🚫 水果都不要</button>
             <button class="fruit-choice-btn" type="button" data-fruit="strawberry">🍓 草莓</button>
             <button class="fruit-choice-btn" type="button" data-fruit="mango">🥭 芒果</button>
             <button class="fruit-choice-btn" type="button" data-fruit="passion">🍈 百香果</button>
-            <button class="fruit-choice-btn none-btn" type="button" data-fruit="none">🚫 水果都不要</button>
           </div>
         </div>
 
         <button class="btn confirm-pick" id="btnConfirmPick" type="button" disabled>先點一顆水果聽聽看</button>
 
         <div class="toppings-zone">
-          <div class="panel-label">🫗 自選淋醬（點一下 +1 圈，滿 3 圈歸零）</div>
+          <div class="toppings-top-row">
+            <div class="panel-label">🫗 自選淋醬（點一下 +1 圈，滿 3 圈歸零）</div>
+            <button class="dump-btn" id="btnDumpBowl" type="button">🗑️ 倒掉重來</button>
+          </div>
           <div class="sauces-grid" id="saucesPanel"></div>
 
-          <div class="panel-label">🍡 配料區（0～5 份）</div>
+          <div class="panel-label">🍡 配料區（只有 +，上限 5 份・做錯請倒掉重來）</div>
           <div class="toppings" id="toppingsPanel"></div>
         </div>
 
@@ -647,7 +655,7 @@
     const state = {
       mode: "start",
       phase: "pick",
-      chosenFruit: "mango", // "strawberry" | "mango" | "passion" | "none"
+      chosenFruit: "none",
       playerX: 64,
       walkDir: 0,
       coins: loadCoins(),
@@ -675,6 +683,18 @@
       state.toppings = {}; TOPPINGS.forEach((t) => { state.toppings[t.key] = 0; });
     }
 
+    function dumpBowl() {
+      if (getStation(state.playerX) !== "toppings") { showToast("倒掉重來要走到右側【冰台】喔！"); return; }
+      state.cubes = [];
+      state.fruitsCut = 0;
+      state.ripePicked = 0;
+      state.coreHits = 0;
+      resetBuild();
+      playTone(220, 0.14, "sawtooth", 0.08);
+      showToast("🗑️ 已倒掉重來！冰碗、淋醬與配料都清空了");
+      updateHud();
+    }
+
     function buildPanels() {
       elSaucesPanel.innerHTML = SAUCES.map((s) => `
         <button class="sauce-btn" type="button" id="sauceBtn_${s.key}" data-sauce="${s.key}">
@@ -698,16 +718,14 @@
       elToppingsPanel.innerHTML = TOPPINGS.map((t) => `
         <div class="top-item" id="topBox_${t.key}">
           <span class="top-name">${t.name}</span>
-          <div class="top-stepper">
-            <button class="step-btn" type="button" id="topMin_${t.key}">−</button>
-            <span class="top-count" id="topCnt_${t.key}">0</span>
-            <button class="step-btn" type="button" id="topPlus_${t.key}">+</button>
+          <div class="top-add-row">
+            <span class="top-count" id="topCnt_${t.key}">0 份</span>
+            <button class="add-btn" type="button" id="topPlus_${t.key}">+</button>
           </div>
         </div>
       `).join("");
       TOPPINGS.forEach((t) => {
-        document.getElementById(`topMin_${t.key}`).addEventListener("click", () => adjustTopping(t.key, -1));
-        document.getElementById(`topPlus_${t.key}`).addEventListener("click", () => adjustTopping(t.key, 1));
+        document.getElementById(`topPlus_${t.key}`).addEventListener("click", () => addTopping(t.key));
       });
 
       document.querySelectorAll(".fruit-choice-btn").forEach((btn) => {
@@ -792,9 +810,9 @@
         ? "目前站位：櫃檯／客人區（可切換訂單、給餐）"
         : (atBoard
           ? (state.chosenFruit === "none"
-            ? "目前站位：砧板（已選水果都不要，可去冰台）"
+            ? "目前站位：砧板（目前水果都不要，可選水果或去冰台）"
             : (state.chosenFruit === "strawberry" ? "目前站位：砧板（草莓看顏色挑鮮紅的）" : `目前站位：砧板（${FRUITS[state.chosenFruit].name}聽聲辨位）`))
-          : "目前站位：冰台（淋醬／放配料）");
+          : "目前站位：冰台（淋醬／加料／倒掉重來）");
 
       const canTop = atTop;
       SAUCES.forEach((s) => {
@@ -806,10 +824,9 @@
       });
       TOPPINGS.forEach((t) => {
         const v = state.toppings[t.key];
-        document.getElementById(`topCnt_${t.key}`).textContent = String(v);
+        document.getElementById(`topCnt_${t.key}`).textContent = `${v} 份`;
         document.getElementById(`topBox_${t.key}`).classList.toggle("active", v > 0);
         document.getElementById(`topBox_${t.key}`).classList.toggle("locked", !canTop);
-        document.getElementById(`topMin_${t.key}`).disabled = !canTop || v <= 0;
         document.getElementById(`topPlus_${t.key}`).disabled = !canTop || v >= MAX_TOPPING;
       });
 
@@ -817,7 +834,7 @@
         elBtnConfirmPick.style.display = "inline-flex";
         if (state.chosenFruit === "none") {
           elBtnConfirmPick.disabled = true;
-          elBtnConfirmPick.textContent = "已選水果都不要（可直接走去冰台）";
+          elBtnConfirmPick.textContent = "目前選了「水果都不要」（可直接走去冰台）";
         } else {
           const fName = FRUITS[state.chosenFruit].name;
           if (state.candidateIdx === -1) {
@@ -845,12 +862,12 @@
       syncUI();
     }
 
-    function adjustTopping(key, delta) {
+    function addTopping(key) {
       if (getStation(state.playerX) !== "toppings") { showToast("放料要走到右側【冰台】喔！"); return; }
-      const next = Math.max(0, Math.min(MAX_TOPPING, state.toppings[key] + delta));
+      const next = Math.min(MAX_TOPPING, state.toppings[key] + 1);
       if (next === state.toppings[key]) return;
       state.toppings[key] = next;
-      playTone(delta > 0 ? 780 : 380, 0.06);
+      playTone(780, 0.06);
       updateHud();
     }
 
@@ -870,8 +887,8 @@
 
     function resetWorkbench() {
       state.fruitsCut = 0; state.ripePicked = 0; state.coreHits = 0; state.cubes = [];
-      state.chosenFruit = getCurrentOrder().fruitKey;
-      resetBuild(); generateBasket(state.chosenFruit);
+      state.chosenFruit = "none";
+      resetBuild(); generateBasket("none");
     }
 
     function switchScreen(name) {
@@ -941,7 +958,7 @@
       if (state.phase === "cut") { state.drawing = true; state.currentStroke = [pos]; return; }
       if (pos.x >= 118 && pos.x <= 276 && pos.y >= 120 && pos.y <= 255) {
         if (st !== "board") { showToast("請先走到中間【砧板】操作喔！"); return; }
-        if (state.chosenFruit === "none") { showToast("目前選了「水果都不要」，要挑果可先選水果"); return; }
+        if (state.chosenFruit === "none") { showToast("目前是「水果都不要」，請先點上方水果按鈕"); return; }
         for (let i = 0; i < state.basket.length; i++) {
           const f = state.basket[i];
           if (Math.hypot(pos.x - f.x, pos.y - f.y) <= 24) {
@@ -1128,7 +1145,7 @@
 
       if (state.chosenFruit === "none") {
         wctx.fillStyle = "#8a5a36"; wctx.font = "bold 12px sans-serif";
-        wctx.fillText("已跳過挑果", 195, 195);
+        wctx.fillText("尚未選水果", 195, 195);
       } else {
         state.basket.forEach((f, i) => {
           const isSel = state.candidateIdx === i;
@@ -1217,6 +1234,7 @@
     buildPanels();
     document.getElementById("btnStart").addEventListener("click", startGame);
     document.getElementById("btnRestart").addEventListener("click", startGame);
+    document.getElementById("btnDumpBowl").addEventListener("click", dumpBowl);
     elBtnConfirmPick.addEventListener("click", () => {
       if (state.phase !== "pick" || state.candidateIdx === -1) return;
       state.selectedFruit = state.basket[state.candidateIdx];
