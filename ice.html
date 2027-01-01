@@ -57,27 +57,9 @@
       gap: 8px;
     }
 
-    .title {
-      font-weight: 900;
-      font-size: 15px;
-      letter-spacing: 0.5px;
-    }
-
-    .hud {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .pill {
-      background: rgba(255, 250, 240, 0.96);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 4px 8px;
-    }
+    .title { font-weight: 900; font-size: 15px; letter-spacing: 0.5px; }
+    .hud { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+    .pill { background: rgba(255, 250, 240, 0.96); color: var(--ink); border-radius: 999px; padding: 4px 8px; }
 
     .icon-btn {
       border: 1px solid rgba(255, 236, 204, 0.45);
@@ -113,13 +95,7 @@
       display: inline-block;
     }
 
-    .queue-tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      margin-bottom: 6px;
-    }
-
+    .queue-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 6px; }
     .q-tab {
       border: 1.5px solid var(--border);
       background: #faf0df;
@@ -130,37 +106,14 @@
       font-weight: 800;
       cursor: pointer;
     }
-
     .q-tab.active { background: #ffe0a3; border-color: var(--accent); color: var(--wood-dark); }
     .q-tab.done { background: #dff3e8; border-color: #72bd96; color: #19563b; }
 
-    .patience-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--wood-dark);
-      margin-bottom: 3px;
-    }
-
-    .patience-wrap {
-      background: #efe0c6;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      height: 9px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-
-    .patience-bar {
-      height: 100%;
-      width: 100%;
-      background: var(--mint);
-      transition: width 0.15s linear, background-color 0.2s ease;
-    }
+    .patience-meta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--wood-dark); margin-bottom: 3px; }
+    .patience-wrap { background: #efe0c6; border: 1px solid var(--border); border-radius: 999px; height: 9px; overflow: hidden; margin-bottom: 8px; }
+    .patience-bar { height: 100%; width: 100%; background: var(--mint); transition: width 0.15s linear, background-color 0.2s ease; }
 
     .speech-bubble {
-      position: relative;
       background: #fff;
       border: 1.5px solid #dec299;
       border-radius: 14px;
@@ -170,15 +123,13 @@
       line-height: 1.55;
       color: var(--ink);
     }
-
     .speech-bubble strong { color: #8c4a0d; }
 
     .sticky-note {
-      position: relative;
       background: linear-gradient(180deg, #fff6a8 0%, #ffe875 100%);
       border: 1px solid #dfb93b;
       border-radius: 4px 4px 12px 4px;
-      padding: 9px 12px 9px;
+      padding: 9px 12px;
       margin: 0 2px 9px;
       font-size: 11.8px;
       line-height: 1.55;
@@ -186,7 +137,6 @@
       transform: rotate(-0.6deg);
       box-shadow: 0 5px 12px rgba(107, 71, 16, 0.14);
     }
-
     .sticky-head {
       display: flex;
       justify-content: space-between;
@@ -198,14 +148,7 @@
       padding-bottom: 3px;
       margin-bottom: 5px;
     }
-
-    .sticky-list {
-      margin: 0;
-      padding-left: 16px;
-      display: grid;
-      gap: 2px;
-    }
-
+    .sticky-list { margin: 0; padding-left: 16px; display: grid; gap: 2px; }
     .sticky-list li { font-weight: 700; }
 
     #worldCanvas {
@@ -237,23 +180,49 @@
     .app.cutting-mode .station-hint,
     .app.cutting-mode .controls { display: none; }
 
-    /* 只有走到右側【冰台】才出現淋醬與配料區 */
-    .toppings-zone {
+    /* 水果種類選擇列（只在砧板且非切果模式顯示） */
+    .fruit-picker-zone {
       display: none;
-      gap: 9px;
+      gap: 6px;
     }
-
-    .app.at-toppings:not(.cutting-mode) .toppings-zone {
+    .app.at-board:not(.cutting-mode) .fruit-picker-zone {
       display: grid;
     }
-
-    .walk-bar {
+    .fruit-picker-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 7px;
+      gap: 7px;
+    }
+    .fruit-choice-btn {
+      border: 1.5px solid #ddb886;
+      background: #fffaf0;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fruit-choice-btn.active {
+      border-color: var(--mint);
+      background: #e3f4e9;
+      color: #19563b;
+    }
+    .fruit-choice-btn.none-btn.active {
+      border-color: #b85d19;
+      background: #ffe8cf;
+      color: #7a3706;
     }
 
+    /* 只有走到右側【冰台】才出現淋醬與配料區 */
+    .toppings-zone { display: none; gap: 9px; }
+    .app.at-toppings:not(.cutting-mode) .toppings-zone { display: grid; }
+
+    /* 只有站在中間【砧板】且在挑果階段才顯示挑果／開切按鈕 */
+    .app.at-toppings:not(.cutting-mode) .confirm-pick,
+    .app.at-counter:not(.cutting-mode) .confirm-pick { display: none; }
+
+    .walk-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 7px; }
     .walk-btn {
       border: 1.5px solid #d6b07c;
       background: #fff7e6;
@@ -265,29 +234,11 @@
       cursor: pointer;
     }
 
-    .station-hint {
-      text-align: center;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #874607;
-      margin: 5px 0 0;
-    }
-
+    .station-hint { text-align: center; font-size: 11.5px; font-weight: 800; color: #874607; margin: 5px 0 0; }
     .controls { margin-top: 8px; display: grid; gap: 9px; }
+    .panel-label { font-size: 12px; font-weight: 900; color: var(--wood-dark); margin: 2px 2px -2px; }
 
-    .panel-label {
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--wood-dark);
-      margin: 2px 2px -2px;
-    }
-
-    .sauces-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-    }
-
+    .sauces-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     .sauce-btn {
       border: 1.5px solid #e0be8f;
       background: #fffaf0;
@@ -302,18 +253,12 @@
       justify-content: space-between;
       gap: 8px;
     }
-
     .sauce-btn.active { border-color: #2b7a5b; background: #e3f4e9; color: #19563b; }
     .sauce-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .sauce-left { display: inline-flex; align-items: center; gap: 7px; }
     .sauce-dot { width: 18px; height: 18px; border-radius: 999px; border: 1.5px solid rgba(0,0,0,0.22); flex-shrink: 0; }
 
-    .toppings {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
+    .toppings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .top-item {
       background: #fff8eb;
       border: 1.5px solid #e3be88;
@@ -324,12 +269,10 @@
       align-items: stretch;
       gap: 7px;
     }
-
     .top-item.active { background: #e3f4e9; border-color: #6ab98e; }
     .top-item.locked { opacity: 0.5; }
     .top-name { font-size: 13px; font-weight: 900; color: #543011; text-align: center; }
     .top-stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-
     .step-btn {
       width: 38px;
       height: 36px;
@@ -344,7 +287,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .step-btn:disabled { opacity: 0.38; cursor: not-allowed; }
     .top-count { font-size: 14px; font-weight: 900; text-align: center; flex: 1; }
 
@@ -363,7 +305,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.sub { background: #fff; color: var(--ink); border: 1.5px solid var(--border); box-shadow: 0 2px 0 var(--border); }
     .btn.confirm-pick { background: linear-gradient(180deg, #359467 0%, var(--mint) 100%); box-shadow: 0 3px 0 #1c533d; width: 100%; }
@@ -396,9 +337,8 @@
         <div class="auth-note" id="authStatusNote">身分確認中...</div>
         <p>
           ・<strong>多種冰底</strong>：芒果雪花、草莓雪花、百香果剉冰、宇治抹茶、黑糖剉冰、仙草奶冰<br />
-          ・<strong>挑果差異</strong>：<strong>草莓直接看顏色挑鮮紅的</strong>，芒果與百香果聽聲辨位<br />
-          ・<strong>順暢動線</strong>：中間【砧板】直接挑果、切果、給餐；右側【冰台】才出現淋醬與配料<br />
-          ・<strong>話語與便利貼分離</strong>：客人隨口說「一點／一些」，便利貼幫你列好重點！
+          ・<strong>先選水果再挑果</strong>：草莓、芒果、百香果任選，也可按「水果都不要」跳過切果<br />
+          ・<strong>分站動線</strong>：左側【櫃檯】接單給餐、中間【砧板】挑果切果、右側【冰台】淋醬放料
         </p>
         <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">拉開鐵門開賣！</button>
       </div>
@@ -419,17 +359,25 @@
 
       <canvas id="worldCanvas" width="400" height="280"></canvas>
 
-      <div class="cutting-banner" id="cuttingBanner">
-        🔪 專心切果中：滑 4 刀完成備料
-      </div>
+      <div class="cutting-banner" id="cuttingBanner">🔪 專心切果中：滑 4 刀完成備料</div>
 
       <div class="walk-bar">
         <button class="walk-btn" id="btnWalkLeft" type="button">← 往左走</button>
         <button class="walk-btn" id="btnWalkRight" type="button">往右走 →</button>
       </div>
-      <div class="station-hint" id="stationHint">目前站位：櫃檯（可切換訂單）</div>
+      <div class="station-hint" id="stationHint">目前站位：櫃檯／客人區（可切換訂單、給餐）</div>
 
       <div class="controls">
+        <div class="fruit-picker-zone">
+          <div class="panel-label">🍉 1. 先選要切哪種水果（或不要）</div>
+          <div class="fruit-picker-grid">
+            <button class="fruit-choice-btn" type="button" data-fruit="strawberry">🍓 草莓</button>
+            <button class="fruit-choice-btn" type="button" data-fruit="mango">🥭 芒果</button>
+            <button class="fruit-choice-btn" type="button" data-fruit="passion">🍈 百香果</button>
+            <button class="fruit-choice-btn none-btn" type="button" data-fruit="none">🚫 水果都不要</button>
+          </div>
+        </div>
+
         <button class="btn confirm-pick" id="btnConfirmPick" type="button" disabled>先點一顆水果聽聽看</button>
 
         <div class="toppings-zone">
@@ -440,7 +388,7 @@
           <div class="toppings" id="toppingsPanel"></div>
         </div>
 
-        <button class="btn finish" id="btnFinish" type="button">請先走到中間【砧板】給餐</button>
+        <button class="btn finish" id="btnFinish" type="button">請先走到左側【櫃檯／客人區】給餐</button>
       </div>
       <div class="toast" id="toast"></div>
     </section>
@@ -699,7 +647,8 @@
     const state = {
       mode: "start",
       phase: "pick",
-      playerX: 195,
+      chosenFruit: "mango", // "strawberry" | "mango" | "passion" | "none"
+      playerX: 64,
       walkDir: 0,
       coins: loadCoins(),
       roundCoins: 0,
@@ -739,7 +688,6 @@
       SAUCES.forEach((s) => {
         document.getElementById(`sauceBtn_${s.key}`).addEventListener("click", () => {
           if (getStation(state.playerX) !== "toppings") { showToast("淋醬要走到右側【冰台】喔！"); return; }
-          if (state.cubes.length === 0) { showToast("先在砧板切完水果再淋醬喔！"); return; }
           state.sauces[s.key] = (state.sauces[s.key] + 1) % (MAX_SAUCE + 1);
           playTone(680 + state.sauces[s.key] * 50, 0.06);
           showToast(`${s.name}：${state.sauces[s.key]} 圈`);
@@ -760,6 +708,25 @@
       TOPPINGS.forEach((t) => {
         document.getElementById(`topMin_${t.key}`).addEventListener("click", () => adjustTopping(t.key, -1));
         document.getElementById(`topPlus_${t.key}`).addEventListener("click", () => adjustTopping(t.key, 1));
+      });
+
+      document.querySelectorAll(".fruit-choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (getStation(state.playerX) !== "board") { showToast("先走到中間【砧板】再選水果喔！"); return; }
+          const fk = btn.dataset.fruit;
+          state.chosenFruit = fk;
+          if (fk === "none") {
+            state.basket = [];
+            state.candidateIdx = -1;
+            playTone(460, 0.08);
+            showToast("已設為「水果都不要」！可直接走去【冰台】放料");
+          } else {
+            generateBasket(fk);
+            playTone(620, 0.07);
+            showToast(`已選 ${FRUITS[fk].name}，請在籃子裡挑一顆`);
+          }
+          syncUI();
+        });
       });
     }
 
@@ -792,7 +759,7 @@
           if (getStation(state.playerX) !== "counter") { showToast("接單要走到左側【櫃檯】切換客人喔！"); return; }
           if (o.served) { showToast(`第 ${idx + 1} 單已出餐（${o.score} 分）`); return; }
           state.activeOrderIdx = idx;
-          renderQueueTabs(); renderOrderPanels(); updatePatienceUI(); generateBasket();
+          renderQueueTabs(); renderOrderPanels(); updatePatienceUI(); resetWorkbench();
         });
         elQueueTabs.appendChild(btn);
       });
@@ -813,16 +780,23 @@
       const atCounter = st === "counter", atBoard = st === "board", atTop = st === "toppings";
 
       elAppRoot.classList.toggle("cutting-mode", isCut);
+      elAppRoot.classList.toggle("at-counter", atCounter);
+      elAppRoot.classList.toggle("at-board", atBoard);
       elAppRoot.classList.toggle("at-toppings", atTop);
 
-      const curFruit = getCurrentOrder().fruitKey;
+      document.querySelectorAll(".fruit-choice-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.fruit === state.chosenFruit);
+      });
+
       elStationHint.textContent = atCounter
-        ? "目前站位：櫃檯（可切換訂單）"
+        ? "目前站位：櫃檯／客人區（可切換訂單、給餐）"
         : (atBoard
-          ? (curFruit === "strawberry" ? "目前站位：砧板（草莓看顏色挑鮮紅的／可給餐）" : "目前站位：砧板（挑果／切果／可給餐）")
+          ? (state.chosenFruit === "none"
+            ? "目前站位：砧板（已選水果都不要，可去冰台）"
+            : (state.chosenFruit === "strawberry" ? "目前站位：砧板（草莓看顏色挑鮮紅的）" : `目前站位：砧板（${FRUITS[state.chosenFruit].name}聽聲辨位）`))
           : "目前站位：冰台（淋醬／放配料）");
 
-      const canTop = atTop && state.cubes.length > 0;
+      const canTop = atTop;
       SAUCES.forEach((s) => {
         const b = document.getElementById(`sauceBtn_${s.key}`);
         const c = document.getElementById(`sauceCnt_${s.key}`);
@@ -839,18 +813,20 @@
         document.getElementById(`topPlus_${t.key}`).disabled = !canTop || v >= MAX_TOPPING;
       });
 
-      if (state.phase === "pick") {
+      if (state.phase === "pick" && atBoard) {
         elBtnConfirmPick.style.display = "inline-flex";
-        const fName = FRUITS[curFruit].name;
-        if (!atBoard) {
+        if (state.chosenFruit === "none") {
           elBtnConfirmPick.disabled = true;
-          elBtnConfirmPick.textContent = `走到【砧板】才能挑${fName}`;
-        } else if (state.candidateIdx === -1) {
-          elBtnConfirmPick.disabled = true;
-          elBtnConfirmPick.textContent = curFruit === "strawberry" ? "先點一顆鮮紅草莓" : `先點一顆${fName}聽聽看`;
+          elBtnConfirmPick.textContent = "已選水果都不要（可直接走去冰台）";
         } else {
-          elBtnConfirmPick.disabled = false;
-          elBtnConfirmPick.textContent = `鎖定第 ${state.candidateIdx + 1} 顆${fName}開切！`;
+          const fName = FRUITS[state.chosenFruit].name;
+          if (state.candidateIdx === -1) {
+            elBtnConfirmPick.disabled = true;
+            elBtnConfirmPick.textContent = state.chosenFruit === "strawberry" ? "先點一顆鮮紅草莓" : `先點一顆${fName}聽聽看`;
+          } else {
+            elBtnConfirmPick.disabled = false;
+            elBtnConfirmPick.textContent = `鎖定第 ${state.candidateIdx + 1} 顆${fName}開切！`;
+          }
         }
       } else {
         elBtnConfirmPick.style.display = "none";
@@ -858,9 +834,9 @@
 
       const done = getServedCount();
       elBtnFinish.disabled = submittingScore;
-      elBtnFinish.textContent = !atBoard
-        ? "請先走到中間【砧板】給餐"
-        : (done === ORDER_COUNT - 1 ? "送出最後一單看成績！" : `在砧板給餐（${done + 1}/${ORDER_COUNT}）`);
+      elBtnFinish.textContent = !atCounter
+        ? "請先走到左側【櫃檯／客人區】給餐"
+        : (done === ORDER_COUNT - 1 ? "在櫃檯送出最後一單看成績！" : `在櫃檯給餐（${done + 1}/${ORDER_COUNT}）`);
     }
 
     function updateHud() {
@@ -871,7 +847,6 @@
 
     function adjustTopping(key, delta) {
       if (getStation(state.playerX) !== "toppings") { showToast("放料要走到右側【冰台】喔！"); return; }
-      if (state.cubes.length === 0) { showToast("先切完水果再放配料喔！"); return; }
       const next = Math.max(0, Math.min(MAX_TOPPING, state.toppings[key] + delta));
       if (next === state.toppings[key]) return;
       state.toppings[key] = next;
@@ -879,9 +854,15 @@
       updateHud();
     }
 
-    function generateBasket() {
+    function generateBasket(fk = state.chosenFruit) {
+      if (fk === "none") {
+        state.basket = [];
+        state.candidateIdx = -1;
+        state.phase = "pick";
+        syncUI();
+        return;
+      }
       const types = ["ripe", "unripe", "overripe"].sort(() => Math.random() - 0.5);
-      const fk = getCurrentOrder().fruitKey;
       state.basket = types.map((q, i) => ({ quality: q, fruitKey: fk, x: 145 + i * 48, y: 196, pulse: 0 }));
       state.phase = "pick"; state.candidateIdx = -1; state.selectedFruit = null; state.strokes = []; state.hitCoreThisFruit = false;
       syncUI();
@@ -889,7 +870,8 @@
 
     function resetWorkbench() {
       state.fruitsCut = 0; state.ripePicked = 0; state.coreHits = 0; state.cubes = [];
-      resetBuild(); generateBasket();
+      state.chosenFruit = getCurrentOrder().fruitKey;
+      resetBuild(); generateBasket(state.chosenFruit);
     }
 
     function switchScreen(name) {
@@ -898,15 +880,14 @@
       elPlay.classList.toggle("active", name === "play");
       elResult.classList.toggle("active", name === "result");
       if (name !== "play") {
-        elAppRoot.classList.remove("cutting-mode");
-        elAppRoot.classList.remove("at-toppings");
+        elAppRoot.classList.remove("cutting-mode", "at-counter", "at-board", "at-toppings");
       }
     }
 
     function startGame() {
       submittingScore = false; state.roundCoins = 0;
       state.orders = Array.from({ length: ORDER_COUNT }, (_, i) => buildOrder(i));
-      state.activeOrderIdx = 0; state.playerX = 195;
+      state.activeOrderIdx = 0; state.playerX = 64;
       resetWorkbench(); renderQueueTabs(); renderOrderPanels(); updatePatienceUI(); updateHud();
       switchScreen("play"); playTone(520, 0.08);
     }
@@ -929,14 +910,13 @@
       if (fruitObj.quality === "ripe") state.ripePicked += 1;
       showToast(`切出 ${count} 份${f.name}！走去【冰台】淋醬放料`);
       playTone(fruitObj.quality === "ripe" ? 780 : 410, 0.12);
-      generateBasket(); updateHud();
+      generateBasket(state.chosenFruit); updateHud();
     }
 
     function calculateScore() {
-      if (state.fruitsCut === 0) return 0;
       const o = getCurrentOrder();
-      const pickScore = (state.ripePicked / state.fruitsCut) * 25;
-      const cutScore = Math.max(0, 15 - state.coreHits * 4);
+      const pickScore = state.fruitsCut === 0 ? 25 : (state.ripePicked / state.fruitsCut) * 25;
+      const cutScore = state.fruitsCut === 0 ? 15 : Math.max(0, 15 - state.coreHits * 4);
       const n = state.cubes.length;
       const portionScore = (n >= o.minCubes && n <= o.maxCubes) ? 15 : Math.max(0, 15 - Math.abs(n - (o.minCubes + o.maxCubes) / 2) * 2);
       const sauceDiff = Math.abs((state.sauces[o.sauceGoal.key] || 0) - o.sauceGoal.qty);
@@ -961,6 +941,7 @@
       if (state.phase === "cut") { state.drawing = true; state.currentStroke = [pos]; return; }
       if (pos.x >= 118 && pos.x <= 276 && pos.y >= 120 && pos.y <= 255) {
         if (st !== "board") { showToast("請先走到中間【砧板】操作喔！"); return; }
+        if (state.chosenFruit === "none") { showToast("目前選了「水果都不要」，要挑果可先選水果"); return; }
         for (let i = 0; i < state.basket.length; i++) {
           const f = state.basket[i];
           if (Math.hypot(pos.x - f.x, pos.y - f.y) <= 24) {
@@ -1035,14 +1016,12 @@
           c.beginPath(); c.arc(tp[i][0], tp[i][1], 5.6, 0, Math.PI * 2); c.fill(); c.stroke();
         }
       }
-
       if (tops.pearl > 0) {
         const ps = [[-32, 6], [-21, 9], [-10, 8], [10, 8], [21, 9], [32, 6]];
         for (let i = 0; i < Math.min(ps.length, tops.pearl * 2); i++) {
           c.fillStyle = "#261611"; c.beginPath(); c.arc(ps[i][0], ps[i][1], 4.2, 0, Math.PI * 2); c.fill();
         }
       }
-
       if (tops.nata > 0) {
         const ns = [[-28, 1], [28, 1], [-12, 4], [12, 4]];
         for (let i = 0; i < Math.min(ns.length, tops.nata); i++) {
@@ -1050,7 +1029,6 @@
           c.fillRect(ns[i][0] - 4, ns[i][1] - 4, 8, 8); c.strokeRect(ns[i][0] - 4, ns[i][1] - 4, 8, 8);
         }
       }
-
       SAUCES.forEach((s, sIdx) => {
         const rings = sauces[s.key] || 0;
         if (rings <= 0) return;
@@ -1060,7 +1038,6 @@
           c.beginPath(); c.moveTo(-24, -18 + yOff); c.quadraticCurveTo(0, -6 + yOff, 24, -16 + yOff); c.stroke();
         }
       });
-
       if (tops.scoop > 0) {
         const sp = [[0, -43], [-14, -37], [14, -37]];
         for (let i = 0; i < Math.min(sp.length, tops.scoop); i++) {
@@ -1130,7 +1107,7 @@
       wctx.strokeStyle = st === "counter" ? "#c0521a" : "#d6b07c"; wctx.lineWidth = st === "counter" ? 2.5 : 1.5;
       wctx.beginPath(); wctx.roundRect(6, 134, 106, 112, 10); wctx.fill(); wctx.stroke();
       wctx.fillStyle = "#6b3f1d"; wctx.font = "bold 10.5px sans-serif"; wctx.textAlign = "center";
-      wctx.fillText("櫃檯(接單)", 59, 151);
+      wctx.fillText("櫃檯(接單/給餐)", 59, 151);
 
       state.orders.forEach((ord, q) => {
         const qx = 19 + q * 20, qy = 212;
@@ -1144,31 +1121,36 @@
       wctx.beginPath(); wctx.roundRect(118, 112, 154, 134, 10); wctx.fill(); wctx.stroke();
       wctx.fillStyle = "#6b3f1d"; wctx.font = "bold 10.5px sans-serif";
       wctx.fillText(
-        order.fruitKey === "strawberry" ? "砧板(挑切草莓/給餐)" : `砧板(挑切${FRUITS[order.fruitKey].name}/給餐)`,
+        state.chosenFruit === "none" ? "砧板(水果都不要)" : `砧板(挑${FRUITS[state.chosenFruit].name})`,
         195,
         130
       );
 
-      state.basket.forEach((f, i) => {
-        const isSel = state.candidateIdx === i;
-        wctx.save(); wctx.translate(f.x, f.y);
-        wctx.scale(1 + f.pulse * 0.08 + (isSel ? 0.06 : 0), 1 + f.pulse * 0.08 + (isSel ? 0.06 : 0));
-        wctx.fillStyle = getFruitBasketFill(f);
-        wctx.beginPath(); wctx.ellipse(0, 0, 17, 23, 0.1, 0, Math.PI * 2); wctx.fill();
-        wctx.lineWidth = isSel ? 3 : 1.5; wctx.strokeStyle = isSel ? "#1f5e3b" : "#6c3e18"; wctx.stroke();
-        if (f.fruitKey === "strawberry") {
-          wctx.fillStyle = "#2f9e44";
-          wctx.beginPath(); wctx.ellipse(0, -19, 8, 5, 0, 0, Math.PI * 2); wctx.fill();
-        }
-        wctx.fillStyle = "#3c2618"; wctx.font = "bold 10px sans-serif"; wctx.fillText(isSel ? "選中" : `${i + 1}號`, 0, 36);
-        wctx.restore();
-      });
+      if (state.chosenFruit === "none") {
+        wctx.fillStyle = "#8a5a36"; wctx.font = "bold 12px sans-serif";
+        wctx.fillText("已跳過挑果", 195, 195);
+      } else {
+        state.basket.forEach((f, i) => {
+          const isSel = state.candidateIdx === i;
+          wctx.save(); wctx.translate(f.x, f.y);
+          wctx.scale(1 + f.pulse * 0.08 + (isSel ? 0.06 : 0), 1 + f.pulse * 0.08 + (isSel ? 0.06 : 0));
+          wctx.fillStyle = getFruitBasketFill(f);
+          wctx.beginPath(); wctx.ellipse(0, 0, 17, 23, 0.1, 0, Math.PI * 2); wctx.fill();
+          wctx.lineWidth = isSel ? 3 : 1.5; wctx.strokeStyle = isSel ? "#1f5e3b" : "#6c3e18"; wctx.stroke();
+          if (f.fruitKey === "strawberry") {
+            wctx.fillStyle = "#2f9e44";
+            wctx.beginPath(); wctx.ellipse(0, -19, 8, 5, 0, 0, Math.PI * 2); wctx.fill();
+          }
+          wctx.fillStyle = "#3c2618"; wctx.font = "bold 10px sans-serif"; wctx.fillText(isSel ? "選中" : `${i + 1}號`, 0, 36);
+          wctx.restore();
+        });
+      }
 
       wctx.fillStyle = st === "toppings" ? "#fff0cf" : "#fffaf0";
       wctx.strokeStyle = st === "toppings" ? "#c0521a" : "#d6b07c"; wctx.lineWidth = st === "toppings" ? 2.5 : 1.5;
       wctx.beginPath(); wctx.roundRect(278, 112, 114, 134, 10); wctx.fill(); wctx.stroke();
       wctx.fillStyle = "#6b3f1d"; wctx.font = "bold 10px sans-serif";
-      wctx.fillText(`冰台・已放 ${state.cubes.length} 份`, 335, 130);
+      wctx.fillText(`冰台(放料)・${state.cubes.length}份`, 335, 130);
       drawIceBowl(wctx, 335, 222, state.cubes, state.toppings, state.sauces, order.iceBase, 0.85);
 
       wctx.save(); wctx.translate(state.playerX, 260);
@@ -1180,7 +1162,7 @@
     async function serveOrder() {
       const order = getCurrentOrder();
       if (!order || order.served || submittingScore) return;
-      if (getStation(state.playerX) !== "board") { showToast("給餐要走到中間【砧板】喔！"); return; }
+      if (getStation(state.playerX) !== "counter") { showToast("給餐要走到左側【櫃檯／客人區】喔！"); return; }
       const sc = calculateScore();
       const reward = Math.round(sc * 0.6);
       order.served = true; order.score = sc; order.coinsEarned = reward;
