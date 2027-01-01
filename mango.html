@@ -150,7 +150,7 @@
       border-radius: 999px;
       height: 11px;
       overflow: hidden;
-      margin-bottom: 7px;
+      margin-bottom: 9px;
     }
 
     .patience-bar {
@@ -160,17 +160,45 @@
       transition: width 0.15s linear, background-color 0.2s ease;
     }
 
-    .order-card {
-      background: #fff6e5;
-      border: 1.5px dashed #dca354;
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
-      font-size: 12.2px;
-      line-height: 1.6;
+    /* 便利貼式客單 */
+    .sticky-note {
+      position: relative;
+      background: linear-gradient(180deg, #fff59d 0%, #ffeb70 100%);
+      border: 1px solid #e6c645;
+      border-radius: 4px 4px 12px 4px;
+      padding: 12px 13px 11px;
+      margin: 6px 2px 9px;
+      font-size: 12.6px;
+      line-height: 1.65;
+      color: #4a3110;
+      transform: rotate(-1.1deg);
+      box-shadow: 0 6px 14px rgba(120, 82, 18, 0.16);
     }
 
-    .order-card strong { color: #8f4700; }
+    .sticky-note::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%) rotate(2deg);
+      width: 66px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(212, 185, 110, 0.6);
+      border-radius: 2px;
+    }
+
+    .sticky-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #8a5612;
+      margin-bottom: 4px;
+    }
+
+    .sticky-note strong { color: #7a3b00; }
 
     #worldCanvas {
       display: block;
@@ -182,6 +210,24 @@
       touch-action: none;
       cursor: pointer;
     }
+
+    .cutting-banner {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #fff3d6;
+      border: 1.5px solid #e3b265;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #7c4209;
+    }
+
+    .app.cutting-mode .cutting-banner { display: block; }
+    .app.cutting-mode .walk-bar,
+    .app.cutting-mode .station-hint,
+    .app.cutting-mode .controls { display: none; }
 
     .walk-bar {
       display: grid;
@@ -331,7 +377,7 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="appRoot">
     <header>
       <div class="title">好吃芒果冰・2D 店面</div>
       <div class="hud">
@@ -350,8 +396,8 @@
           一回合接待 <strong>5 位排隊客人</strong>，最後以「<strong>5 單總分 ÷ 5</strong>」計算平均成績！<br />
           ・<strong>300 秒耐心條</strong>：目前接單正常倒數，排隊中的客人慢速扣<br />
           ・<strong>純走路移動</strong>：用左右按鈕或 A/D、←/→ 走動，不會瞬移<br />
-          ・<strong>櫃檯</strong>：切換訂單、端冰給餐<br />
-          ・<strong>砧板</strong>：拍聽芒果 → 鎖定 → 滑井字切塊<br />
+          ・<strong>櫃檯</strong>：切換便利貼訂單、端冰給餐<br />
+          ・<strong>砧板</strong>：拍聽芒果 → 鎖定 → 專心滑井字切塊（切完自動出塊）<br />
           ・<strong>冰台</strong>：疊冰山、調配料（0～5 份）
         </p>
         <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">走進 2D 店面開工！</button>
@@ -368,9 +414,13 @@
         <div class="patience-bar" id="patienceBar"></div>
       </div>
 
-      <div class="order-card" id="orderCard"></div>
+      <div class="sticky-note" id="orderCard"></div>
 
       <canvas id="worldCanvas" width="400" height="330"></canvas>
+
+      <div class="cutting-banner" id="cuttingBanner">
+        🔪 專心切果中：在砧板果肉上滑 4 刀井字（避開中間果核）
+      </div>
 
       <div class="walk-bar">
         <button class="walk-btn" id="btnWalkLeft" type="button">← 往左走</button>
@@ -579,6 +629,10 @@
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
     function generateFuzzyOrder(slotIndex) {
       var personas = ["嘴饞客", "學生妹", "上班族", "猶豫仔", "隨緣客", "運動族", "螞蟻人"];
       var openers = [
@@ -590,10 +644,10 @@
       ];
       var closings = ["差不多這樣就行！", "你看著辦啦～", "不要太誇張就好。", "別弄得太奇怪都行！"];
       var cubeRanges = [
-        { min: 9, max: 12, text: "芒果切差不多夠吃就好" },
-        { min: 10, max: 13, text: "芒果可能可以多一點" },
-        { min: 11, max: 14, text: "芒果堆高一點" },
-        { min: 8, max: 11, text: "芒果不用太多，一點點就好" }
+        { min: 8, max: 12, text: "芒果切差不多夠吃就好" },
+        { min: 11, max: 15, text: "芒果可能可以多一點" },
+        { min: 13, max: 18, text: "芒果堆高一點" },
+        { min: 6, max: 10, text: "芒果不用太多，一點點就好" }
       ];
       var chosenCubes = pickOne(cubeRanges);
       var specs = [
@@ -654,6 +708,7 @@
       { min: 0, grade: "C 級", name: "放空切冰員", desc: "下次記得邊看耐心條邊聽清楚客人想加什麼～" }
     ];
 
+    var elAppRoot = document.getElementById("appRoot");
     var elStart = document.getElementById("screenStart");
     var elPlay = document.getElementById("screenPlay");
     var elResult = document.getElementById("screenResult");
@@ -783,8 +838,8 @@
     }
 
     function formatOrderHtml(order) {
-      return "<strong>單 " + (order.slot + 1) + "（" + order.title + "）：</strong>「" + order.line + "」<br />" +
-             "份量目標：<strong>" + order.minCubes + "～" + order.maxCubes + " 塊芒果</strong>（每種料 0～" + MAX_TOPPING + " 份）";
+      return '<div class="sticky-head"><span>📌 便利貼 #' + (order.slot + 1) + '</span><span>' + order.title + '</span></div>' +
+             '<div>「' + order.line + '」</div>';
     }
 
     function updatePatienceUI() {
@@ -823,9 +878,13 @@
       elStart.classList.toggle("active", name === "start");
       elPlay.classList.toggle("active", name === "play");
       elResult.classList.toggle("active", name === "result");
+      if (name !== "play") elAppRoot.classList.remove("cutting-mode");
     }
 
     function syncStationAndButtons() {
+      var isCutting = state.mode === "play" && state.phase === "cut";
+      elAppRoot.classList.toggle("cutting-mode", isCutting);
+
       var st = getStation(state.playerX);
       var atCounter = st === "counter";
       var atBoard = st === "board";
@@ -926,7 +985,7 @@
       elOrderCard.innerHTML = formatOrderHtml(getCurrentOrder());
       updatePatienceUI();
       updateHud();
-      showToast("先在【櫃檯】聽單，再自己走到【砧板】切果、【冰台】放料！");
+      showToast("先看便利貼點單，再自己走到【砧板】切果、【冰台】放料！");
       switchScreen("play");
       playTone(500, 0.08);
     }
@@ -945,12 +1004,12 @@
       state.selectedFruit = state.basket[state.candidateIdx];
       state.phase = "cut";
       state.strokes = []; state.hitCoreThisFruit = false;
-      showToast("鎖定第 " + (state.candidateIdx + 1) + " 顆！在砧板果肉上滑 4 刀井字");
+      showToast("進入切果畫面！滑 4 刀井字");
       playTone(620, 0.08); updateHud();
     }
 
     function spawnMangoCubes(quality) {
-      var count = quality === "ripe" ? 5 : 4;
+      var count = quality === "ripe" ? randInt(4, 7) : (quality === "unripe" ? randInt(3, 5) : randInt(3, 6));
       var baseColor = quality === "ripe" ? "#ffae19" : (quality === "unripe" ? "#d6d95b" : "#c97a28");
       for (var i = 0; i < count; i++) {
         var idx = state.cubes.length, row = Math.floor(idx / 4), col = idx % 4;
@@ -959,10 +1018,11 @@
         state.cubes.push({ offsetX: Math.max(-36, Math.min(36, offsetX)), y: 274 - Math.min(row, 6) * 10, color: baseColor, size: 12 });
       }
       state.fruitsCut += 1;
-      if (quality === "ripe") { state.ripePicked += 1; showToast("切好了！完熟加分，走到右側【冰台】放料吧"); playTone(790, 0.12); }
-      else if (quality === "unripe") { showToast("切好了！稍微生一點，走到右側【冰台】放料吧"); playTone(430, 0.1); }
-      else { showToast("切好了！有點太熟了，走到右側【冰台】放料吧"); playTone(300, 0.12, "sawtooth"); }
-      updateHud(); generateBasket();
+      if (quality === "ripe") { state.ripePicked += 1; showToast("切出 " + count + " 塊完熟芒果！走去【冰台】放料"); playTone(790, 0.12); }
+      else if (quality === "unripe") { showToast("切出 " + count + " 塊微生芒果，走去【冰台】放料"); playTone(430, 0.1); }
+      else { showToast("切出 " + count + " 塊過熟芒果，走去【冰台】放料"); playTone(300, 0.12, "sawtooth"); }
+      generateBasket();
+      updateHud();
     }
 
     function adjustTopping(key, delta) {
@@ -987,7 +1047,14 @@
       var pos = getCanvasPos(elWorldCanvas, e);
       var st = getStation(state.playerX);
 
-      // 點擊排隊客人（必須站在櫃檯）
+      if (state.phase === "cut") {
+        if (pos.x >= 50 && pos.x <= 350 && pos.y >= 60 && pos.y <= 315) {
+          state.drawing = true;
+          state.currentStroke = [pos];
+        }
+        return;
+      }
+
       for (var q = 0; q < state.orders.length; q++) {
         var qx = 19 + q * 20, qy = 248;
         if (Math.hypot(pos.x - qx, pos.y - qy) <= 14) {
@@ -1007,27 +1074,21 @@
         }
       }
 
-      // 拍果＆切果（必須站在砧板）
       if (pos.x >= 118 && pos.x <= 276 && pos.y >= 150 && pos.y <= 305) {
         if (st !== "board") {
           showToast("切水果要走到中間【砧板】才能操作喔！");
           return;
         }
-        if (state.phase === "pick") {
-          for (var i = 0; i < state.basket.length; i++) {
-            var f = state.basket[i];
-            if (Math.hypot(pos.x - f.x, pos.y - f.y) <= 24) {
-              f.pulse = 1;
-              playKnockSound(f.quality);
-              state.candidateIdx = i;
-              showToast("聽了第 " + (i + 1) + " 顆～確定後按下方綠鈕！");
-              syncStationAndButtons();
-              return;
-            }
+        for (var i = 0; i < state.basket.length; i++) {
+          var f = state.basket[i];
+          if (Math.hypot(pos.x - f.x, pos.y - f.y) <= 24) {
+            f.pulse = 1;
+            playKnockSound(f.quality);
+            state.candidateIdx = i;
+            showToast("聽了第 " + (i + 1) + " 顆～確定後按下方綠鈕！");
+            syncStationAndButtons();
+            return;
           }
-        } else if (state.phase === "cut") {
-          state.drawing = true;
-          state.currentStroke = [pos];
         }
       }
     });
@@ -1036,8 +1097,8 @@
       if (state.mode !== "play" || state.phase !== "cut" || !state.drawing) return;
       var pos = getCanvasPos(elWorldCanvas, e);
       state.currentStroke.push(pos);
-      var dx = pos.x - 195, dy = pos.y - 228;
-      if (!state.hitCoreThisFruit && dx * dx + dy * dy <= CORE_HIT_RADIUS * CORE_HIT_RADIUS) {
+      var dx = pos.x - 200, dy = pos.y - 196;
+      if (!state.hitCoreThisFruit && dx * dx + dy * dy <= (CORE_HIT_RADIUS * 1.4) * (CORE_HIT_RADIUS * 1.4)) {
         state.hitCoreThisFruit = true; state.coreHits += 1;
         showToast("哎呀！劃到中間白色果核了"); playTone(150, 0.13, "sawtooth");
       }
@@ -1100,8 +1161,42 @@
       c.restore();
     }
 
+    function renderCuttingScene() {
+      wctx.clearRect(0, 0, 400, 330);
+      wctx.fillStyle = "#f4e3c6"; wctx.fillRect(0, 0, 400, 330);
+      wctx.strokeStyle = "#cfa46d"; wctx.lineWidth = 6;
+      wctx.strokeRect(18, 18, 364, 294);
+
+      wctx.fillStyle = "#6c431f"; wctx.font = "bold 15px sans-serif"; wctx.textAlign = "center";
+      wctx.fillText("砧板切果區・滑 4 刀井字 (" + state.strokes.length + "/" + REQUIRED_CUTS + ")", 200, 52);
+
+      wctx.save(); wctx.translate(200, 196);
+      wctx.fillStyle = state.selectedFruit.quality === "ripe" ? "#ffae19" : (state.selectedFruit.quality === "unripe" ? "#d5d85a" : "#c77826");
+      wctx.beginPath(); wctx.ellipse(0, 0, 82, 102, 0, 0, Math.PI * 2); wctx.fill();
+      wctx.lineWidth = 6; wctx.strokeStyle = "#d94f21"; wctx.stroke();
+      wctx.fillStyle = "rgba(255,250,240,0.82)";
+      wctx.beginPath(); wctx.ellipse(0, 0, CORE_HIT_RADIUS * 1.35, CORE_HIT_RADIUS * 1.75, 0, 0, Math.PI * 2); wctx.fill();
+      wctx.restore();
+
+      wctx.strokeStyle = "#fff9e6"; wctx.lineWidth = 4;
+      var allStrokes = state.strokes.slice();
+      if (state.drawing) allStrokes.push(state.currentStroke);
+      for (var s = 0; s < allStrokes.length; s++) {
+        var stLine = allStrokes[s];
+        if (stLine.length < 2) continue;
+        wctx.beginPath(); wctx.moveTo(stLine[0].x, stLine[0].y);
+        for (var p = 1; p < stLine.length; p++) wctx.lineTo(stLine[p].x, stLine[p].y);
+        wctx.stroke();
+      }
+      wctx.textAlign = "left";
+    }
+
     function renderWorld2D() {
-      var order = getCurrentOrder();
+      if (state.phase === "cut") {
+        renderCuttingScene();
+        return;
+      }
+
       var st = getStation(state.playerX);
       wctx.clearRect(0, 0, 400, 330);
 
@@ -1117,7 +1212,7 @@
       wctx.strokeStyle = "#cfa876"; wctx.lineWidth = 2;
       wctx.beginPath(); wctx.moveTo(0, 292); wctx.lineTo(400, 292); wctx.stroke();
 
-      // 左側：櫃檯（接單／給餐）
+      // 左側：櫃檯
       wctx.fillStyle = st === "counter" ? "#fff1d0" : "#fffaf0";
       wctx.strokeStyle = st === "counter" ? "#c85c24" : "#dca354";
       wctx.lineWidth = st === "counter" ? 2.5 : 1.5;
@@ -1140,59 +1235,35 @@
         wctx.fillRect(qx - 8, qy - 38, 16 * (ord.served ? 1 : ratio), 3.5);
       }
 
-      // 中間：砧板（切水果）
+      // 中間：砧板
       wctx.fillStyle = st === "board" ? "#fcebd0" : "#f9edd7";
       wctx.strokeStyle = st === "board" ? "#c85c24" : "#dca354";
       wctx.lineWidth = st === "board" ? 2.5 : 1.5;
       wctx.fillRect(118, 152, 154, 140); wctx.strokeRect(118, 152, 154, 140);
-
-      if (state.phase === "pick") {
-        wctx.fillStyle = "#6c431f"; wctx.font = "bold 11.5px sans-serif";
-        wctx.fillText("砧板：拍聽聲音", 195, 170);
-        for (var i = 0; i < state.basket.length; i++) {
-          var f = state.basket[i];
-          var isSel = state.candidateIdx === i;
-          wctx.save(); wctx.translate(f.x, f.y);
-          var sc = 1 + f.pulse * 0.08 + (isSel ? 0.06 : 0);
-          wctx.scale(sc, sc);
-          wctx.fillStyle = "#ee6a2b";
-          wctx.beginPath(); wctx.ellipse(0, 0, 18, 26, 0.12, 0, Math.PI * 2); wctx.fill();
-          wctx.lineWidth = isSel ? 3 : 1.5;
-          wctx.strokeStyle = isSel ? "#1f5e3b" : "#8c4a1d"; wctx.stroke();
-          wctx.fillStyle = "#3c2618"; wctx.font = "bold 10.5px sans-serif";
-          wctx.fillText(isSel ? "選中" : (i + 1) + "號", 0, 40);
-          wctx.restore();
-        }
-      } else {
-        wctx.fillStyle = "#6c431f"; wctx.font = "bold 11.5px sans-serif";
-        wctx.fillText("滑井字 (" + state.strokes.length + "/" + REQUIRED_CUTS + ")", 195, 170);
-        wctx.save(); wctx.translate(195, 228);
-        wctx.fillStyle = state.selectedFruit.quality === "ripe" ? "#ffae19" : (state.selectedFruit.quality === "unripe" ? "#d5d85a" : "#c77826");
-        wctx.beginPath(); wctx.ellipse(0, 0, 44, 56, 0, 0, Math.PI * 2); wctx.fill();
-        wctx.lineWidth = 4; wctx.strokeStyle = "#d94f21"; wctx.stroke();
-        wctx.fillStyle = "rgba(255,250,240,0.75)";
-        wctx.beginPath(); wctx.ellipse(0, 0, CORE_HIT_RADIUS * 0.85, CORE_HIT_RADIUS * 1.15, 0, 0, Math.PI * 2); wctx.fill();
+      wctx.fillStyle = "#6c431f"; wctx.font = "bold 11.5px sans-serif";
+      wctx.fillText("砧板：拍聽聲音", 195, 170);
+      for (var i = 0; i < state.basket.length; i++) {
+        var f = state.basket[i];
+        var isSel = state.candidateIdx === i;
+        wctx.save(); wctx.translate(f.x, f.y);
+        var sc = 1 + f.pulse * 0.08 + (isSel ? 0.06 : 0);
+        wctx.scale(sc, sc);
+        wctx.fillStyle = "#ee6a2b";
+        wctx.beginPath(); wctx.ellipse(0, 0, 18, 26, 0.12, 0, Math.PI * 2); wctx.fill();
+        wctx.lineWidth = isSel ? 3 : 1.5;
+        wctx.strokeStyle = isSel ? "#1f5e3b" : "#8c4a1d"; wctx.stroke();
+        wctx.fillStyle = "#3c2618"; wctx.font = "bold 10.5px sans-serif";
+        wctx.fillText(isSel ? "選中" : (i + 1) + "號", 0, 40);
         wctx.restore();
-
-        wctx.strokeStyle = "#fff8df"; wctx.lineWidth = 2.8;
-        var allStrokes = state.strokes.slice();
-        if (state.drawing) allStrokes.push(state.currentStroke);
-        for (var s = 0; s < allStrokes.length; s++) {
-          var stLine = allStrokes[s];
-          if (stLine.length < 2) continue;
-          wctx.beginPath(); wctx.moveTo(stLine[0].x, stLine[0].y);
-          for (var p = 1; p < stLine.length; p++) wctx.lineTo(stLine[p].x, stLine[p].y);
-          wctx.stroke();
-        }
       }
 
-      // 右側：冰台（放料疊冰）
+      // 右側：冰台（不顯示目標塊數，只顯示目前累積塊數）
       wctx.fillStyle = st === "toppings" ? "#fff1d0" : "#fffaf0";
       wctx.strokeStyle = st === "toppings" ? "#c85c24" : "#dca354";
       wctx.lineWidth = st === "toppings" ? 2.5 : 1.5;
       wctx.fillRect(278, 152, 114, 140); wctx.strokeRect(278, 152, 114, 140);
-      wctx.fillStyle = "#6c431f"; wctx.font = "bold 10.5px sans-serif";
-      wctx.fillText("冰台 " + state.cubes.length + "塊(" + order.minCubes + "~" + order.maxCubes + ")", 335, 170);
+      wctx.fillStyle = "#6c431f"; wctx.font = "bold 11px sans-serif";
+      wctx.fillText("冰台・已放 " + state.cubes.length + " 塊", 335, 170);
       drawMangoMountain(wctx, 335, 266, state.cubes, state.toppings, 0.92);
 
       // 老闆小人
@@ -1299,7 +1370,7 @@
           }
         }
         updatePatienceUI();
-        if (state.walkDir !== 0) {
+        if (state.walkDir !== 0 && state.phase !== "cut") {
           state.playerX = Math.max(36, Math.min(364, state.playerX + state.walkDir * 220 * dt));
         }
         for (var i = 0; i < state.basket.length; i++) {
@@ -1324,7 +1395,7 @@
     window.addEventListener("pointerup", function () { state.walkDir = 0; });
 
     window.addEventListener("keydown", function (e) {
-      if (state.mode !== "play") return;
+      if (state.mode !== "play" || state.phase === "cut") return;
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.walkDir = -1;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.walkDir = 1;
     });
