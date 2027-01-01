@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>作者介紹 - 遊戲大廳</title>
+  <style>
+    :root {
+      --bg: #fff4df;
+      --card: #fffcf5;
+      --ink: #3c2618;
+      --muted: #7c5c43;
+      --accent: #eb8a1f;
+      --border: #edd3ac;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #fff9ec, var(--bg));
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 14px 36px rgba(84, 50, 18, 0.12);
+      overflow: hidden;
+      align-self: flex-start;
+    }
+
+    header {
+      background: #fcebd0;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 10px;
+    }
+
+    .brand { font-size: 18px; font-weight: 900; margin-bottom: 10px; }
+
+    nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    nav a {
+      text-decoration: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff8eb;
+      color: var(--muted);
+    }
+
+    nav a.active {
+      background: #ffebc2;
+      border-color: #e6952c;
+      color: #6b3600;
+    }
+
+    main { padding: 16px; display: grid; gap: 12px; }
+
+    .card {
+      background: #fffaf0;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      color: #8f4700;
+    }
+
+    .card p, .card li {
+      margin: 0;
+      font-size: 13.2px;
+      line-height: 1.75;
+      color: var(--ink);
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .back-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">👋 作者介紹</div>
+      <nav>
+        <a href="./index.html">遊戲大廳</a>
+        <a href="./leaderboard.html">排行榜</a>
+        <a href="./about.html" class="active">作者介紹</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>關於我</h2>
+        <p>
+          嗨！我是這個小遊戲網站的作者，喜歡做各種有互動感、玩起來輕鬆又帶點挑戰的小遊戲。這個網站會持續更新新玩法與新關卡！
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>目前作品</h2>
+        <ul>
+          <li><strong>好吃芒果冰</strong>：2D 攤位經營小遊戲，一次接 5 張模糊客單，測試你的手速跟讀心術。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>更新計畫</h2>
+        <ul>
+          <li>用存下來的金幣解鎖攤位升級與新造型</li>
+          <li>陸續加入更多原創小遊戲到大廳</li>
+        </ul>
+      </section>
+
+      <a class="back-btn" href="./index.html">回遊戲大廳</a>
+    </main>
+  </div>
+</body>
+</html>
