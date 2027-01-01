@@ -108,11 +108,21 @@
       border-radius: 12px;
       padding: 9px 11px;
       margin-bottom: 9px;
-      font-size: 13px;
-      line-height: 1.6;
+      font-size: 12.5px;
+      line-height: 1.65;
     }
 
     .order-card strong { color: #8f4700; }
+    .order-rule {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: #6b3600;
+      background: #ffebc2;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
 
     .steps {
       display: grid;
@@ -173,16 +183,9 @@
       border-color: #7cc49b;
     }
 
-    .top-item.locked {
-      opacity: 0.55;
-    }
+    .top-item.locked { opacity: 0.55; }
 
-    .top-name {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: #5b3410;
-    }
-
+    .top-name { font-size: 12.5px; font-weight: 800; color: #5b3410; }
     .top-item.active .top-name { color: #1f5e3b; }
 
     .top-stepper {
@@ -210,12 +213,7 @@
     }
 
     .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .top-count {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--ink);
-    }
+    .top-count { font-size: 13px; font-weight: 800; color: var(--ink); }
 
     .btn {
       border: none;
@@ -303,11 +301,10 @@
         <h1>好吃芒果冰</h1>
         <div class="auth-note" id="authStatusNote">身分確認中...</div>
         <p>
-          來當芒果冰老闆吧！照著三步驟做出客人要的冰：<br />
-          1. <strong>先拍拍看挑芒果</strong>：三顆都能反覆聽聲音比較，按下「就切這顆！」才鎖定<br />
-          2. <strong>劃井字切芒果</strong>：閃開中間白色果核，疊出 <strong>10～12 塊</strong>芒果剛剛好<br />
-          3. <strong>照客人講的加料</strong>：每種料都能調 <strong>0～3 份</strong>，加對份量才高分！<br />
-          做完按「端給客人」才會一次公布分數喔～
+          客人最近變得比較囉嗦，會改口、設上限或二選一！<br />
+          1. <strong>先拍拍看挑芒果</strong>：三顆都能反覆聽聲音比較，按綠鈕才鎖定<br />
+          2. <strong>劃井字切芒果</strong>：閃開果核，疊出指定份量剛剛好<br />
+          3. <strong>聽懂客單再加料</strong>：每種料 0～3 份，留意隱藏條件喔！
         </p>
         <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">接單開攤！</button>
       </div>
@@ -483,43 +480,56 @@
 
     var ORDER_PRESETS = [
       {
-        title: "酸甜清爽控",
-        want: { milk: 0, scoop: 0, green: 2, nata: 1 },
-        line: "老闆～幫我弄清爽一點，情人果青芒絲 2 份、椰果 1 份就好，其他都不用喔！"
+        title: "改口小迷糊",
+        minCubes: 10,
+        maxCubes: 12,
+        want: { milk: 1, scoop: 0, green: 2, nata: 1 },
+        ruleText: "條件：煉乳只能 1 份，椰果不能超過 1 份",
+        line: "我原本想淋 3 份煉乳，算了改 1 份就好！青芒絲 2 份，椰果原本要 2 份但少一半變 1 份，冰淇淋球先不要。"
       },
       {
-        title: "濃郁奶香派",
-        want: { milk: 3, scoop: 2, green: 0, nata: 0 },
-        line: "今天想吃超濃的！煉乳淋 3 份、芒果冰淇淋球 2 份，不要青芒絲跟椰果～"
+        title: "奶香二選一",
+        minCubes: 11,
+        maxCubes: 13,
+        want: { milk: 0, scoop: 2, green: 1, nata: 0 },
+        ruleText: "條件：煉乳與冰淇淋球只能選一種",
+        line: "煉乳跟冰淇淋球我只能挑一個，今天想吃冰一點所以選冰淇淋球 2 份；青芒絲 1 份，椰果不要。"
       },
       {
-        title: "口感嚼嚼黨",
-        want: { milk: 1, scoop: 0, green: 0, nata: 3 },
-        line: "我想一直嚼東西，椰果幫我加爆 3 份，煉乳 1 份就夠了，其他先不用！"
+        title: "配料有上限",
+        minCubes: 9,
+        maxCubes: 11,
+        want: { milk: 1, scoop: 1, green: 0, nata: 2 },
+        ruleText: "條件：配料總份數最多 4 份，不要青芒絲",
+        line: "老闆配料總共別超過 4 份喔！椰果幫我 2 份，煉乳跟冰淇淋球各 1 份，青芒絲先pass。"
       },
       {
-        title: "經典雙重奏",
-        want: { milk: 2, scoop: 1, green: 1, nata: 0 },
-        line: "給我經典款：煉乳 2 份、冰淇淋球 1 份，再配 1 份情人果青芒絲，不要椰果喔！"
+        title: "加倍反轉單",
+        minCubes: 10,
+        maxCubes: 12,
+        want: { milk: 2, scoop: 1, green: 0, nata: 3 },
+        ruleText: "條件：椰果加滿 3 份，青芒絲 0 份",
+        line: "原本說椰果 1 份就好，現在改加滿 3 份！煉乳 2 份、冰淇淋球 1 份，青芒絲完全不要喔。"
       },
       {
-        title: "微酸冰淇淋",
-        want: { milk: 0, scoop: 2, green: 1, nata: 1 },
-        line: "不要加煉乳喔！我想吃冰淇淋球 2 份，情人果跟椰果各 1 份，謝謝老闆～"
+        title: "清爽克制派",
+        minCubes: 10,
+        maxCubes: 12,
+        want: { milk: 0, scoop: 1, green: 2, nata: 1 },
+        ruleText: "條件：煉乳 0 份，總料數剛好 4 份",
+        line: "今天不想太甜，煉乳直接跳過！青芒絲 2 份、椰果 1 份，再補 1 球冰淇淋就完美了。"
       }
     ];
 
     var TITLES = [
-      { min: 90, grade: "S 級", name: "芒果冰神手", desc: "耳朵超靈、刀工超穩，客人直接給五星好評！" },
-      { min: 75, grade: "A 級", name: "市場人氣攤主", desc: "味道跟份量都很到位，客人吃得超滿足～" },
-      { min: 55, grade: "B 級", name: "削皮見習生", desc: "還不錯喔！下次再多注意芒果塊數跟客人要的份量。" },
-      { min: 0, grade: "C 級", name: "剛開攤的新手", desc: "沒關係～挑芒果時可以多拍幾下聽聲音比較看看！" }
+      { min: 90, grade: "S 級", name: "芒果冰神手", desc: "改口單也算得超準，客人直接想辦會員卡！" },
+      { min: 75, grade: "A 級", name: "聽話小老闆", desc: "大部分轉彎都有接住，差一點就滿分了。" },
+      { min: 55, grade: "B 級", name: "手忙腳亂攤主", desc: "有做出來，但有幾句改口或上限沒對齊。" },
+      { min: 0, grade: "C 級", name: "放空切冰員", desc: "客人的話要聽到最後一句再下刀喔～" }
     ];
 
     var REQUIRED_CUTS = 4;
     var CORE_HIT_RADIUS = 16;
-    var IDEAL_MIN_CUBES = 10;
-    var IDEAL_MAX_CUBES = 12;
     var MAX_TOPPING = 3;
 
     var elStart = document.getElementById("screenStart");
@@ -639,7 +649,8 @@
 
     function formatOrderHtml(order) {
       return "<strong>客人（" + order.title + "）：</strong>「" + order.line + "」<br />" +
-             "份量目標：<strong>" + IDEAL_MIN_CUBES + "～" + IDEAL_MAX_CUBES + " 塊芒果</strong>";
+             "份量目標：<strong>" + order.minCubes + "～" + order.maxCubes + " 塊芒果</strong>" +
+             " <span class=\"order-rule\">" + order.ruleText + "</span>";
     }
 
     function calcToppingErrorSum() {
@@ -651,20 +662,35 @@
       return err;
     }
 
+    function countRuleViolations() {
+      var order = state.currentOrder;
+      var t = state.toppings;
+      var violations = 0;
+      var totalToppings = t.milk + t.scoop + t.green + t.nata;
+
+      if (order.title === "改口小迷糊" && (t.milk > 1 || t.nata > 1)) violations += 1;
+      if (order.title === "奶香二選一" && t.milk > 0 && t.scoop > 0) violations += 1;
+      if (order.title === "配料有上限" && (totalToppings > 4 || t.green > 0)) violations += 1;
+      if (order.title === "加倍反轉單" && (t.nata !== 3 || t.green > 0)) violations += 1;
+      if (order.title === "清爽克制派" && (t.milk > 0 || totalToppings !== 4)) violations += 1;
+      return violations;
+    }
+
     function calculateScore() {
       if (state.fruitsCut === 0) return 0;
-      var pickScore = (state.ripePicked / state.fruitsCut) * 40;
+      var order = state.currentOrder;
+      var pickScore = (state.ripePicked / state.fruitsCut) * 35;
       var cutScore = Math.max(0, 20 - state.coreHits * 5);
       var n = state.cubes.length;
       var portionScore = 0;
-      if (n >= IDEAL_MIN_CUBES && n <= IDEAL_MAX_CUBES) {
+      if (n >= order.minCubes && n <= order.maxCubes) {
         portionScore = 20;
-      } else if (n < IDEAL_MIN_CUBES) {
-        portionScore = (n / IDEAL_MIN_CUBES) * 20;
+      } else if (n < order.minCubes) {
+        portionScore = (n / order.minCubes) * 20;
       } else {
-        portionScore = Math.max(0, 20 - (n - IDEAL_MAX_CUBES) * 4);
+        portionScore = Math.max(0, 20 - (n - order.maxCubes) * 4);
       }
-      var toppingScore = Math.max(0, 20 - calcToppingErrorSum() * 4);
+      var toppingScore = Math.max(0, 25 - calcToppingErrorSum() * 4 - countRuleViolations() * 6);
       return Math.max(0, Math.min(100, Math.round(pickScore + cutScore + portionScore + toppingScore)));
     }
 
@@ -760,7 +786,7 @@
       elOrderCard.innerHTML = formatOrderHtml(state.currentOrder);
       generateBasket();
       updateHud();
-      showToast("三顆都可以先拍拍看，聽完再按「就切這顆！」");
+      showToast("先聽完再鎖定，加料記得看客單條件！");
       switchScreen("play");
       playTone(500, 0.08);
     }
@@ -782,7 +808,7 @@
           f.pulse = 1;
           playKnockSound(f.quality);
           state.candidateIdx = i;
-          showToast("你剛聽了第 " + (i + 1) + " 顆～也能再聽別顆比較，確定後按下方綠鈕！");
+          showToast("你剛聽了第 " + (i + 1) + " 顆～確定後按下方綠鈕！");
           updateStepIndicator();
           return;
         }
@@ -999,6 +1025,7 @@
     }
 
     function renderGame() {
+      var order = state.currentOrder;
       ctx.clearRect(0, 0, elCanvas.width, elCanvas.height);
       ctx.fillStyle = "#f9edd7";
       ctx.fillRect(0, 0, 232, 275);
@@ -1080,9 +1107,9 @@
       }
 
       ctx.fillStyle = "#6c431f";
-      ctx.font = "bold 12.5px sans-serif";
+      ctx.font = "bold 12px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("冰山 " + state.cubes.length + " 塊（目標 10～12）", 316, 34);
+      ctx.fillText("冰山 " + state.cubes.length + " 塊（" + order.minCubes + "～" + order.maxCubes + "）", 316, 34);
       ctx.textAlign = "left";
       drawMangoMountain(ctx, 316, 220, state.cubes, state.toppings, 1);
     }
@@ -1094,6 +1121,7 @@
 
       var finalScore = calculateScore();
       var toppingErr = calcToppingErrorSum();
+      var violations = countRuleViolations();
       var tier = TITLES[TITLES.length - 1];
       for (var i = 0; i < TITLES.length; i++) {
         if (finalScore >= TITLES[i].min) {
@@ -1101,7 +1129,7 @@
           break;
         }
       }
-      var baseDesc = tier.desc + "（完熟 " + state.ripePicked + "/" + state.fruitsCut + " 顆、切核 " + state.coreHits + " 次、份量 " + state.cubes.length + " 塊、配料差 " + toppingErr + " 份）";
+      var baseDesc = tier.desc + "（完熟 " + state.ripePicked + "/" + state.fruitsCut + " 顆、切核 " + state.coreHits + " 次、份量 " + state.cubes.length + " 塊、配料差 " + toppingErr + " 份、犯規 " + violations + " 項）";
       elResultTitle.textContent = tier.grade + "｜" + tier.name;
       elResultScore.textContent = finalScore + " / 100";
       elResultDesc.textContent = baseDesc + "・正在同步排行榜...";
@@ -1124,7 +1152,7 @@
       rctx.fillStyle = "#7c5c43";
       rctx.font = "bold 12px sans-serif";
       rctx.fillText("完熟 " + state.ripePicked + "/" + state.fruitsCut + " 顆｜切核 " + state.coreHits + " 次", 196, 174);
-      rctx.fillText("份量 " + state.cubes.length + " 塊｜配料差 " + toppingErr + " 份", 196, 194);
+      rctx.fillText("配料差 " + toppingErr + " 份｜犯規 " + violations + " 項", 196, 194);
 
       switchScreen("result");
       playTone(760, 0.16);
