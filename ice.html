@@ -176,7 +176,25 @@
       color: #7a3e08;
     }
 
+    .cutting-actions {
+      display: none;
+      margin-top: 7px;
+      justify-content: center;
+    }
+
+    .trash-btn {
+      border: 1.5px solid #e08a7e;
+      background: #fff1ef;
+      color: var(--danger);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
     .app.cutting-mode .cutting-banner { display: block; }
+    .app.cutting-mode .cutting-actions { display: flex; }
     .app.cutting-mode .walk-bar,
     .app.cutting-mode .station-hint,
     .app.cutting-mode .controls { display: none; }
@@ -197,11 +215,18 @@
     .fruit-choice-btn.active { border-color: var(--mint); background: #e3f4e9; color: #19563b; }
     .fruit-choice-btn.none-btn.active { border-color: #b85d19; background: #ffe8cf; color: #7a3706; }
 
+    .board-actions-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+      align-items: stretch;
+    }
+
     .toppings-zone { display: none; gap: 9px; }
     .app.at-toppings:not(.cutting-mode) .toppings-zone { display: grid; }
 
-    .app.at-toppings:not(.cutting-mode) .confirm-pick,
-    .app.at-counter:not(.cutting-mode) .confirm-pick { display: none; }
+    .app.at-toppings:not(.cutting-mode) .board-actions-row,
+    .app.at-counter:not(.cutting-mode) .board-actions-row { display: none; }
 
     .walk-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 7px; }
     .walk-btn {
@@ -258,42 +283,22 @@
     .sauce-dot { width: 18px; height: 18px; border-radius: 999px; border: 1.5px solid rgba(0,0,0,0.22); flex-shrink: 0; }
 
     .toppings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .top-item {
+    .top-btn {
       background: #fff8eb;
       border: 1.5px solid #e3be88;
-      border-radius: 14px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 7px;
-    }
-    .top-item.active { background: #e3f4e9; border-color: #6ab98e; }
-    .top-item.locked { opacity: 0.5; }
-    .top-name { font-size: 13px; font-weight: 900; color: #543011; text-align: center; }
-
-    .top-add-row {
+      border-radius: 13px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #543011;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .top-count { font-size: 13.5px; font-weight: 900; color: #3c2618; }
-    .add-btn {
-      min-width: 56px;
-      height: 36px;
-      border: 1.5px solid #deb781;
-      background: #fff;
-      color: #543011;
-      border-radius: 10px;
-      font-size: 18px;
-      font-weight: 900;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .add-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .top-btn.active { background: #e3f4e9; border-color: #6ab98e; color: #19563b; }
+    .top-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn {
       border: none;
@@ -342,8 +347,8 @@
         <div class="auth-note" id="authStatusNote">身分確認中...</div>
         <p>
           ・<strong>多種冰底</strong>：芒果雪花、草莓雪花、百香果剉冰、宇治抹茶、黑糖剉冰、仙草奶冰<br />
-          ・<strong>自選水果</strong>：一開始預設「水果都不要」，自己挑草莓、芒果或百香果再切<br />
-          ・<strong>只加不減＋倒掉重來</strong>：配料只有「+」，做錯直接按「倒掉重來」清空冰碗
+          ・<strong>自選水果＋垃圾桶</strong>：預設「水果都不要」，挑錯或切錯可直接丟垃圾桶重挑<br />
+          ・<strong>點了就加</strong>：淋醬與配料都只要點卡片就 +1，做錯按「倒掉重來」
         </p>
         <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">拉開鐵門開賣！</button>
       </div>
@@ -365,6 +370,9 @@
       <canvas id="worldCanvas" width="400" height="280"></canvas>
 
       <div class="cutting-banner" id="cuttingBanner">🔪 專心切果中：滑 4 刀完成備料</div>
+      <div class="cutting-actions">
+        <button class="trash-btn" id="btnTrashCut" type="button">🗑️ 丟掉這顆重挑</button>
+      </div>
 
       <div class="walk-bar">
         <button class="walk-btn" id="btnWalkLeft" type="button">← 往左走</button>
@@ -383,7 +391,10 @@
           </div>
         </div>
 
-        <button class="btn confirm-pick" id="btnConfirmPick" type="button" disabled>先點一顆水果聽聽看</button>
+        <div class="board-actions-row">
+          <button class="btn confirm-pick" id="btnConfirmPick" type="button" disabled>先點一顆水果聽聽看</button>
+          <button class="trash-btn" id="btnTrashBasket" type="button">🗑️ 垃圾桶</button>
+        </div>
 
         <div class="toppings-zone">
           <div class="toppings-top-row">
@@ -392,7 +403,7 @@
           </div>
           <div class="sauces-grid" id="saucesPanel"></div>
 
-          <div class="panel-label">🍡 配料區（只有 +，上限 5 份・做錯請倒掉重來）</div>
+          <div class="panel-label">🍡 配料區（點一下 +1 份，上限 5 份）</div>
           <div class="toppings" id="toppingsPanel"></div>
         </div>
 
@@ -625,6 +636,8 @@
     const elSaucesPanel = document.getElementById("saucesPanel");
     const elToppingsPanel = document.getElementById("toppingsPanel");
     const elBtnConfirmPick = document.getElementById("btnConfirmPick");
+    const elBtnTrashBasket = document.getElementById("btnTrashBasket");
+    const elBtnTrashCut = document.getElementById("btnTrashCut");
     const elBtnFinish = document.getElementById("btnFinish");
     const elToast = document.getElementById("toast");
     const elWorldCanvas = document.getElementById("worldCanvas");
@@ -695,6 +708,27 @@
       updateHud();
     }
 
+    function trashBasket() {
+      if (getStation(state.playerX) !== "board") { showToast("丟垃圾桶要走到中間【砧板】喔！"); return; }
+      if (state.chosenFruit === "none") { showToast("籃子裡目前沒有水果"); return; }
+      generateBasket(state.chosenFruit);
+      playTone(260, 0.1, "sawtooth", 0.07);
+      showToast("🗑️ 整籃丟掉重挑！");
+    }
+
+    function trashCuttingFruit() {
+      state.phase = "pick";
+      state.selectedFruit = null;
+      state.strokes = [];
+      state.currentStroke = [];
+      state.drawing = false;
+      state.hitCoreThisFruit = false;
+      state.candidateIdx = -1;
+      playTone(240, 0.11, "sawtooth", 0.07);
+      showToast("🗑️ 這顆丟進垃圾桶了，再挑一顆吧！");
+      syncUI();
+    }
+
     function buildPanels() {
       elSaucesPanel.innerHTML = SAUCES.map((s) => `
         <button class="sauce-btn" type="button" id="sauceBtn_${s.key}" data-sauce="${s.key}">
@@ -716,16 +750,13 @@
       });
 
       elToppingsPanel.innerHTML = TOPPINGS.map((t) => `
-        <div class="top-item" id="topBox_${t.key}">
-          <span class="top-name">${t.name}</span>
-          <div class="top-add-row">
-            <span class="top-count" id="topCnt_${t.key}">0 份</span>
-            <button class="add-btn" type="button" id="topPlus_${t.key}">+</button>
-          </div>
-        </div>
+        <button class="top-btn" type="button" id="topBtn_${t.key}" data-top="${t.key}">
+          <span>${t.name}</span>
+          <span id="topCnt_${t.key}">0份</span>
+        </button>
       `).join("");
       TOPPINGS.forEach((t) => {
-        document.getElementById(`topPlus_${t.key}`).addEventListener("click", () => addTopping(t.key));
+        document.getElementById(`topBtn_${t.key}`).addEventListener("click", () => addTopping(t.key));
       });
 
       document.querySelectorAll(".fruit-choice-btn").forEach((btn) => {
@@ -812,7 +843,7 @@
           ? (state.chosenFruit === "none"
             ? "目前站位：砧板（目前水果都不要，可選水果或去冰台）"
             : (state.chosenFruit === "strawberry" ? "目前站位：砧板（草莓看顏色挑鮮紅的）" : `目前站位：砧板（${FRUITS[state.chosenFruit].name}聽聲辨位）`))
-          : "目前站位：冰台（淋醬／加料／倒掉重來）");
+          : "目前站位：冰台（點醬／點料／倒掉重來）");
 
       const canTop = atTop;
       SAUCES.forEach((s) => {
@@ -824,11 +855,13 @@
       });
       TOPPINGS.forEach((t) => {
         const v = state.toppings[t.key];
-        document.getElementById(`topCnt_${t.key}`).textContent = `${v} 份`;
-        document.getElementById(`topBox_${t.key}`).classList.toggle("active", v > 0);
-        document.getElementById(`topBox_${t.key}`).classList.toggle("locked", !canTop);
-        document.getElementById(`topPlus_${t.key}`).disabled = !canTop || v >= MAX_TOPPING;
+        const b = document.getElementById(`topBtn_${t.key}`);
+        document.getElementById(`topCnt_${t.key}`).textContent = `${v}份`;
+        b.classList.toggle("active", v > 0);
+        b.disabled = !canTop || v >= MAX_TOPPING;
       });
+
+      elBtnTrashBasket.disabled = !atBoard || state.chosenFruit === "none";
 
       if (state.phase === "pick" && atBoard) {
         elBtnConfirmPick.style.display = "inline-flex";
@@ -868,6 +901,8 @@
       if (next === state.toppings[key]) return;
       state.toppings[key] = next;
       playTone(780, 0.06);
+      const tName = TOPPINGS.find((t) => t.key === key)?.name || key;
+      showToast(`${tName}：${next} 份`);
       updateHud();
     }
 
@@ -1235,6 +1270,8 @@
     document.getElementById("btnStart").addEventListener("click", startGame);
     document.getElementById("btnRestart").addEventListener("click", startGame);
     document.getElementById("btnDumpBowl").addEventListener("click", dumpBowl);
+    elBtnTrashBasket.addEventListener("click", trashBasket);
+    elBtnTrashCut.addEventListener("click", trashCuttingFruit);
     elBtnConfirmPick.addEventListener("click", () => {
       if (state.phase !== "pick" || state.candidateIdx === -1) return;
       state.selectedFruit = state.basket[state.candidateIdx];
