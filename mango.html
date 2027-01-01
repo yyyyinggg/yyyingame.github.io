@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>好吃芒果冰</title>
+  <title>阿嬤ㄟ冰果室</title>
   <style>
     :root {
-      --bg: #fff4df;
-      --card: #fffcf5;
-      --ink: #3c2618;
-      --muted: #7c5c43;
-      --accent: #eb8a1f;
-      --accent-dark: #b86109;
-      --border: #edd3ac;
+      --bg: #f6ead6;
+      --paper: #fffdf8;
+      --wood: #7a4928;
+      --wood-dark: #522f18;
+      --ink: #2f1d12;
+      --muted: #755843;
+      --accent: #e67e22;
+      --accent-dark: #a8540b;
+      --mint: #2b7a5b;
+      --border: #e5caa3;
+      --shadow: 0 16px 38px rgba(68, 39, 15, 0.16);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -21,7 +25,10 @@
       margin: 0;
       min-height: 100dvh;
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-      background: radial-gradient(circle at top, #fff9ec, var(--bg));
+      background:
+        radial-gradient(circle at 18% 0%, #fff7e6 0%, transparent 48%),
+        radial-gradient(circle at 88% 12%, #ffe3b8 0%, transparent 42%),
+        var(--bg);
       color: var(--ink);
       display: flex;
       justify-content: center;
@@ -32,11 +39,11 @@
 
     .app {
       width: 100%;
-      max-width: 440px;
-      background: var(--card);
+      max-width: 452px;
+      background: var(--paper);
       border: 2px solid var(--border);
-      border-radius: 22px;
-      box-shadow: 0 14px 36px rgba(84, 50, 18, 0.12);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
       overflow: hidden;
     }
 
@@ -45,37 +52,44 @@
       justify-content: space-between;
       align-items: center;
       padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
-      background: #fcebd0;
+      background: linear-gradient(180deg, #8b5430 0%, #6d3f22 100%);
+      color: #fff6e5;
       gap: 8px;
     }
 
-    .title { font-weight: 800; font-size: 15px; }
+    .title {
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
     .hud {
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       flex-shrink: 0;
     }
 
     .pill {
-      background: #fff;
-      border: 1px solid var(--border);
+      background: rgba(255, 250, 240, 0.96);
+      color: var(--ink);
       border-radius: 999px;
       padding: 4px 8px;
     }
 
     .icon-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
+      border: 1px solid rgba(255, 236, 204, 0.45);
+      background: rgba(255, 248, 235, 0.16);
+      color: #fff6e5;
       border-radius: 999px;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 700;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
@@ -83,20 +97,22 @@
       white-space: nowrap;
     }
 
+    .icon-btn:hover { background: rgba(255, 248, 235, 0.28); }
+
     .screen { padding: 12px; display: none; }
     .screen.active { display: block; }
 
-    .hero { text-align: center; padding: 16px 8px 10px; }
-    .hero h1 { margin: 0 0 8px; font-size: 24px; }
-    .hero p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+    .hero { text-align: center; padding: 18px 10px 10px; }
+    .hero h1 { margin: 0 0 8px; font-size: 26px; color: var(--wood-dark); }
+    .hero p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.8; }
 
     .auth-note {
       margin: 0 0 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #8f4700;
-      background: #fff6e5;
-      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: #7c3d04;
+      background: #fff1d6;
+      border: 1px solid #e6c38c;
       border-radius: 999px;
       padding: 5px 12px;
       display: inline-block;
@@ -105,15 +121,15 @@
     .queue-tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      margin-bottom: 6px;
+      gap: 5px;
+      margin-bottom: 7px;
     }
 
     .q-tab {
       border: 1.5px solid var(--border);
-      background: #fff8eb;
+      background: #faf0df;
       color: var(--muted);
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 5px 2px;
       font-size: 11px;
       font-weight: 800;
@@ -124,15 +140,15 @@
     }
 
     .q-tab.active {
-      background: #ffebc2;
-      border-color: #e6952c;
-      color: #6b3600;
+      background: #ffe0a3;
+      border-color: var(--accent);
+      color: var(--wood-dark);
     }
 
     .q-tab.done {
-      background: #e3f4e9;
-      border-color: #7cc49b;
-      color: #1f5e3b;
+      background: #dff3e8;
+      border-color: #72bd96;
+      color: #19563b;
     }
 
     .patience-meta {
@@ -140,15 +156,15 @@
       justify-content: space-between;
       font-size: 11.5px;
       font-weight: 800;
-      color: #6b3600;
+      color: var(--wood-dark);
       margin-bottom: 4px;
     }
 
     .patience-wrap {
-      background: #f5e6cf;
+      background: #efe0c6;
       border: 1px solid var(--border);
       border-radius: 999px;
-      height: 11px;
+      height: 10px;
       overflow: hidden;
       margin-bottom: 9px;
     }
@@ -156,23 +172,22 @@
     .patience-bar {
       height: 100%;
       width: 100%;
-      background: #2f855a;
+      background: var(--mint);
       transition: width 0.15s linear, background-color 0.2s ease;
     }
 
-    /* 便利貼式客單 */
     .sticky-note {
       position: relative;
-      background: linear-gradient(180deg, #fff59d 0%, #ffeb70 100%);
-      border: 1px solid #e6c645;
-      border-radius: 4px 4px 12px 4px;
-      padding: 12px 13px 11px;
-      margin: 6px 2px 9px;
-      font-size: 12.6px;
+      background: linear-gradient(180deg, #fff6a8 0%, #ffe66d 100%);
+      border: 1px solid #dfb93b;
+      border-radius: 4px 4px 14px 4px;
+      padding: 11px 13px 10px;
+      margin: 6px 2px 10px;
+      font-size: 12.5px;
       line-height: 1.65;
-      color: #4a3110;
-      transform: rotate(-1.1deg);
-      box-shadow: 0 6px 14px rgba(120, 82, 18, 0.16);
+      color: #462d0d;
+      transform: rotate(-0.9deg);
+      box-shadow: 0 7px 16px rgba(107, 71, 16, 0.16);
     }
 
     .sticky-note::before {
@@ -180,11 +195,11 @@
       position: absolute;
       top: -7px;
       left: 50%;
-      transform: translateX(-50%) rotate(2deg);
-      width: 66px;
+      transform: translateX(-50%) rotate(1.8deg);
+      width: 68px;
       height: 14px;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(212, 185, 110, 0.6);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(203, 174, 96, 0.55);
       border-radius: 2px;
     }
 
@@ -193,19 +208,25 @@
       justify-content: space-between;
       align-items: center;
       font-size: 11px;
-      font-weight: 800;
-      color: #8a5612;
+      font-weight: 900;
+      color: #7e4b0e;
       margin-bottom: 4px;
     }
 
-    .sticky-note strong { color: #7a3b00; }
+    .base-pill {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(126, 75, 14, 0.25);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 10.5px;
+    }
 
     #worldCanvas {
       display: block;
       width: 100%;
       height: auto;
-      border-radius: 16px;
-      border: 2px solid #e3be8a;
+      border-radius: 18px;
+      border: 2px solid #dcb989;
       background: #fff9ec;
       touch-action: none;
       cursor: pointer;
@@ -216,12 +237,12 @@
       margin-top: 8px;
       padding: 8px 10px;
       border-radius: 12px;
-      background: #fff3d6;
-      border: 1.5px solid #e3b265;
+      background: #fff0cf;
+      border: 1.5px solid #dfb064;
       text-align: center;
       font-size: 12.5px;
       font-weight: 800;
-      color: #7c4209;
+      color: #7a3e08;
     }
 
     .app.cutting-mode .cutting-banner { display: block; }
@@ -233,68 +254,65 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-top: 7px;
+      margin-top: 8px;
     }
 
     .walk-btn {
-      border: 1.5px solid #dca354;
-      background: #fff8ea;
-      color: #3c2618;
-      border-radius: 10px;
+      border: 1.5px solid #d6b07c;
+      background: #fff7e6;
+      color: var(--ink);
+      border-radius: 12px;
       padding: 8px 6px;
       font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .walk-btn:active {
-      background: #ffebc2;
-      border-color: #c85c24;
-    }
+    .walk-btn:active { background: #ffe0a8; border-color: var(--accent); }
 
     .station-hint {
       text-align: center;
       font-size: 11.5px;
       font-weight: 800;
-      color: #8f4700;
+      color: #874607;
       margin: 5px 0 0;
     }
 
     .controls { margin-top: 8px; display: grid; gap: 7px; }
-    .toppings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .toppings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
     .top-item {
-      background: #fff8ea;
-      border: 1.5px solid #e7c288;
+      background: #fff8eb;
+      border: 1.5px solid #e3be88;
       border-radius: 12px;
-      padding: 6px 8px;
+      padding: 6px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
     }
 
-    .top-item.active { background: #e3f4e9; border-color: #7cc49b; }
+    .top-item.active { background: #e3f4e9; border-color: #6ab98e; }
     .top-item.locked { opacity: 0.52; }
-    .top-name { font-size: 12px; font-weight: 800; color: #5b3410; }
-    .top-item.active .top-name { color: #1f5e3b; }
+    .top-name { font-size: 11.2px; font-weight: 800; color: #543011; text-align: center; }
+    .top-item.active .top-name { color: #1b5c3d; }
 
     .top-stepper {
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      gap: 6px;
+      gap: 4px;
     }
 
     .step-btn {
-      width: 28px;
-      height: 26px;
-      border: 1.5px solid #e7c288;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid #deb781;
       background: #fff;
-      color: #5b3410;
-      border-radius: 8px;
-      font-size: 15px;
+      color: #543011;
+      border-radius: 7px;
+      font-size: 14px;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
@@ -304,17 +322,17 @@
     }
 
     .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .top-count { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+    .top-count { font-size: 11.5px; font-weight: 800; color: var(--ink); }
 
     .btn {
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 10px 8px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       color: #fff;
-      background: var(--accent);
+      background: linear-gradient(180deg, #f08c2b 0%, var(--accent) 100%);
       box-shadow: 0 3px 0 var(--accent-dark);
       text-decoration: none;
       display: inline-flex;
@@ -333,22 +351,23 @@
     }
 
     .btn.confirm-pick {
-      background: #2f855a;
-      box-shadow: 0 3px 0 #1f5e3b;
+      background: linear-gradient(180deg, #359467 0%, var(--mint) 100%);
+      box-shadow: 0 3px 0 #1c533d;
       width: 100%;
-      font-size: 13.5px;
+      font-size: 13px;
       padding: 9px;
     }
 
     .btn.finish {
-      background: #c85c24;
-      box-shadow: 0 3px 0 #8d3c13;
+      background: linear-gradient(180deg, #d8672b 0%, #c0521a 100%);
+      box-shadow: 0 3px 0 #84350d;
       width: 100%;
-      font-size: 14.5px;
+      font-size: 14px;
       padding: 10px;
     }
 
     .result-actions { display: grid; gap: 8px; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 
     .toast {
       min-height: 20px;
@@ -356,17 +375,17 @@
       font-size: 12px;
       font-weight: 700;
       margin-top: 4px;
-      color: #a65206;
+      color: #9e4d05;
     }
 
     .result-meta { text-align: center; margin: 10px 0 12px; }
 
     .badge {
       display: inline-block;
-      background: #ffe5b8;
-      color: #703800;
-      font-weight: 800;
-      padding: 4px 12px;
+      background: #ffe3b3;
+      color: #6b3400;
+      font-weight: 900;
+      padding: 4px 13px;
       border-radius: 999px;
       font-size: 14px;
       margin-bottom: 6px;
@@ -379,7 +398,7 @@
 <body>
   <div class="app" id="appRoot">
     <header>
-      <div class="title">好吃芒果冰・2D 店面</div>
+      <div class="title">🍧 阿嬤ㄟ冰果室</div>
       <div class="hud">
         <span class="pill" id="hudCoins">🪙 0</span>
         <span class="pill" id="hudProgress">0/5單</span>
@@ -390,17 +409,16 @@
 
     <section class="screen active" id="screenStart">
       <div class="hero">
-        <h1>好吃芒果冰</h1>
+        <h1>阿嬤ㄟ冰果室</h1>
         <div class="auth-note" id="authStatusNote">身分確認中...</div>
         <p>
-          一回合接待 <strong>5 位排隊客人</strong>，最後以「<strong>5 單總分 ÷ 5</strong>」計算平均成績！<br />
-          ・<strong>300 秒耐心條</strong>：目前接單正常倒數，排隊中的客人慢速扣<br />
-          ・<strong>純走路移動</strong>：用左右按鈕或 A/D、←/→ 走動，不會瞬移<br />
-          ・<strong>櫃檯</strong>：切換便利貼訂單、端冰給餐<br />
-          ・<strong>砧板</strong>：拍聽芒果 → 鎖定 → 專心滑井字切塊（切完自動出塊）<br />
-          ・<strong>冰台</strong>：疊冰山、調配料（0～5 份）
+          不只芒果冰！現在有 <strong>芒果雪花冰、黑糖剉冰、仙草奶冰</strong> 三種冰底，<br />
+          還能加 <strong>黑糖珍珠</strong> 與 <strong>手工焦糖布丁</strong>。<br />
+          ・<strong>300 秒耐心條</strong>：接單正常扣，排隊慢扣<br />
+          ・<strong>純走路移動</strong>：←/→ 或 A/D 走動，不會瞬移<br />
+          ・<strong>櫃檯</strong>看便利貼＆出餐｜<strong>砧板</strong>拍果切塊｜<strong>冰台</strong>放料
         </p>
-        <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">走進 2D 店面開工！</button>
+        <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">拉開鐵門開賣！</button>
       </div>
     </section>
 
@@ -435,32 +453,48 @@
             <span class="top-name">煉乳</span>
             <div class="top-stepper">
               <button class="step-btn" id="milkMinus" type="button">−</button>
-              <span class="top-count" id="milkCount">0 份</span>
+              <span class="top-count" id="milkCount">0</span>
               <button class="step-btn" id="milkPlus" type="button">+</button>
             </div>
           </div>
           <div class="top-item" id="boxScoop">
-            <span class="top-name">芒果冰淇淋球</span>
+            <span class="top-name">芒果球</span>
             <div class="top-stepper">
               <button class="step-btn" id="scoopMinus" type="button">−</button>
-              <span class="top-count" id="scoopCount">0 份</span>
+              <span class="top-count" id="scoopCount">0</span>
               <button class="step-btn" id="scoopPlus" type="button">+</button>
             </div>
           </div>
           <div class="top-item" id="boxGreen">
-            <span class="top-name">情人果青芒絲</span>
+            <span class="top-name">情人果</span>
             <div class="top-stepper">
               <button class="step-btn" id="greenMinus" type="button">−</button>
-              <span class="top-count" id="greenCount">0 份</span>
+              <span class="top-count" id="greenCount">0</span>
               <button class="step-btn" id="greenPlus" type="button">+</button>
             </div>
           </div>
           <div class="top-item" id="boxNata">
-            <span class="top-name">Q 彈椰果</span>
+            <span class="top-name">椰果</span>
             <div class="top-stepper">
               <button class="step-btn" id="nataMinus" type="button">−</button>
-              <span class="top-count" id="nataCount">0 份</span>
+              <span class="top-count" id="nataCount">0</span>
               <button class="step-btn" id="nataPlus" type="button">+</button>
+            </div>
+          </div>
+          <div class="top-item" id="boxPearl">
+            <span class="top-name">黑糖珍珠</span>
+            <div class="top-stepper">
+              <button class="step-btn" id="pearlMinus" type="button">−</button>
+              <span class="top-count" id="pearlCount">0</span>
+              <button class="step-btn" id="pearlPlus" type="button">+</button>
+            </div>
+          </div>
+          <div class="top-item" id="boxPudding">
+            <span class="top-name">手工布丁</span>
+            <div class="top-stepper">
+              <button class="step-btn" id="puddingMinus" type="button">−</button>
+              <span class="top-count" id="puddingCount">0</span>
+              <button class="step-btn" id="puddingPlus" type="button">+</button>
             </div>
           </div>
         </div>
@@ -472,12 +506,12 @@
     <section class="screen" id="screenResult">
       <canvas id="resultCanvas" width="400" height="245"></canvas>
       <div class="result-meta">
-        <div class="badge" id="resultTitle">S 級｜芒果冰神手</div>
+        <div class="badge" id="resultTitle">S 級｜冰果室傳奇</div>
         <div class="score-big" id="resultScore">0 / 100</div>
         <p class="desc" id="resultDesc"></p>
       </div>
       <div class="result-actions">
-        <div class="toppings">
+        <div class="result-grid">
           <button class="btn sub" id="btnDownload" type="button">下載評分卡 PNG</button>
           <button class="btn" id="btnRestart" type="button">再挑戰 5 單</button>
         </div>
@@ -594,12 +628,41 @@
     }
 
     var COIN_STORAGE_KEY = "mango_ice_coins_v1";
-    var TOPPING_KEYS = ["milk", "scoop", "green", "nata"];
+    var TOPPING_KEYS = ["milk", "scoop", "green", "nata", "pearl", "pudding"];
     var TOPPING_NAMES = {
       milk: "煉乳",
-      scoop: "芒果冰淇淋球",
-      green: "情人果青芒絲",
-      nata: "Q 彈椰果"
+      scoop: "芒果球",
+      green: "情人果",
+      nata: "椰果",
+      pearl: "黑糖珍珠",
+      pudding: "手工布丁"
+    };
+
+    var ICE_BASES = {
+      mango: {
+        label: "芒果雪花冰",
+        iceFill: "#fff3cc",
+        iceStroke: "#e6ba5c",
+        bowlFill: "#fffdf8",
+        bowlStroke: "#c79e6b",
+        accent: "#eb8a1f"
+      },
+      black_sugar: {
+        label: "黑糖剉冰",
+        iceFill: "#d6b28c",
+        iceStroke: "#7a4928",
+        bowlFill: "#fdf6ea",
+        bowlStroke: "#8a5a36",
+        accent: "#7a4928"
+      },
+      grass_jelly: {
+        label: "仙草奶冰",
+        iceFill: "#8b726a",
+        iceStroke: "#46342f",
+        bowlFill: "#fffaf2",
+        bowlStroke: "#9d7b56",
+        accent: "#5b433c"
+      }
     };
 
     var REQUIRED_CUTS = 4;
@@ -625,22 +688,18 @@
       try { localStorage.setItem(COIN_STORAGE_KEY, String(Math.max(0, val))); } catch (_) {}
     }
 
-    function pickOne(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
+    function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
     function generateFuzzyOrder(slotIndex) {
-      var personas = ["嘴饞客", "學生妹", "上班族", "猶豫仔", "隨緣客", "運動族", "螞蟻人"];
+      var personas = ["嘴饞客", "學生妹", "上班族", "珍珠控", "布丁怪", "隨緣客", "螞蟻人"];
+      var baseKeys = Object.keys(ICE_BASES);
+      var iceBase = pickOne(baseKeys);
       var openers = [
-        "老闆～幫我弄一碗，",
-        "今天好熱喔，",
-        "我還沒想好，大概就",
-        "照你手感就好，不過",
-        "我剛放空完，"
+        "老闆～幫我來一碗" + ICE_BASES[iceBase].label + "，",
+        "今天好熱喔，想吃" + ICE_BASES[iceBase].label + "，",
+        "我還沒想好，大概就" + ICE_BASES[iceBase].label + "，",
+        "照你手感就好，冰底用" + ICE_BASES[iceBase].label + "，"
       ];
       var closings = ["差不多這樣就行！", "你看著辦啦～", "不要太誇張就好。", "別弄得太奇怪都行！"];
       var cubeRanges = [
@@ -668,8 +727,8 @@
         clauses.push(TOPPING_NAMES[key] + pickOne(spec.phrases));
       }
       if (activeCount === 0) {
-        rules.milk = specs[2];
-        clauses[0] = TOPPING_NAMES.milk + pickOne(specs[2].phrases);
+        rules.pearl = specs[3];
+        clauses[4] = TOPPING_NAMES.pearl + pickOne(specs[3].phrases);
       }
       for (var j = clauses.length - 1; j > 0; j--) {
         var r = Math.floor(Math.random() * (j + 1));
@@ -679,6 +738,7 @@
       return {
         slot: slotIndex,
         title: pickOne(personas),
+        iceBase: iceBase,
         minCubes: chosenCubes.min,
         maxCubes: chosenCubes.max,
         rules: rules,
@@ -702,10 +762,10 @@
     }
 
     var TITLES = [
-      { min: 90, grade: "S 級", name: "芒果冰神手", desc: "連續 5 單都抓得超準，客人都排隊要再來一碗！" },
-      { min: 75, grade: "A 級", name: "聽話小老闆", desc: "5 單平均水準很穩，大部分客人吃得超滿意。" },
+      { min: 90, grade: "S 級", name: "冰果室傳奇", desc: "冰底、珍珠、布丁跟芒果都抓得超準，整條街都在排隊！" },
+      { min: 75, grade: "A 級", name: "聽話小老闆", desc: "5 單平均水準很穩，客人吃得超開心。" },
       { min: 55, grade: "B 級", name: "手忙腳亂攤主", desc: "有幾單稍微偏掉了，但整體還是不錯喔！" },
-      { min: 0, grade: "C 級", name: "放空切冰員", desc: "下次記得邊看耐心條邊聽清楚客人想加什麼～" }
+      { min: 0, grade: "C 級", name: "放空切冰員", desc: "下次記得邊看耐心條邊聽清楚便利貼～" }
     ];
 
     var elAppRoot = document.getElementById("appRoot");
@@ -795,7 +855,7 @@
       cubes: [],
       orders: [],
       activeOrderIdx: 0,
-      toppings: { milk: 0, scoop: 0, green: 0, nata: 0 }
+      toppings: { milk: 0, scoop: 0, green: 0, nata: 0, pearl: 0, pudding: 0 }
     };
 
     function getCurrentOrder() { return state.orders[state.activeOrderIdx] || state.orders[0]; }
@@ -838,7 +898,8 @@
     }
 
     function formatOrderHtml(order) {
-      return '<div class="sticky-head"><span>📌 便利貼 #' + (order.slot + 1) + '</span><span>' + order.title + '</span></div>' +
+      var baseInfo = ICE_BASES[order.iceBase] || ICE_BASES.mango;
+      return '<div class="sticky-head"><span>📌 便利貼 #' + (order.slot + 1) + '・' + order.title + '</span><span class="base-pill">' + baseInfo.label + '</span></div>' +
              '<div>「' + order.line + '」</div>';
     }
 
@@ -847,7 +908,7 @@
       var ratio = Math.max(0, Math.min(1, order.timeLeft / order.maxTime));
       var pct = Math.round(ratio * 100);
       elPatienceBar.style.width = pct + "%";
-      elPatienceBar.style.backgroundColor = ratio > 0.5 ? "#2f855a" : (ratio > 0.25 ? "#eb8a1f" : "#c83e2b");
+      elPatienceBar.style.backgroundColor = ratio > 0.5 ? "#2b7a5b" : (ratio > 0.25 ? "#e67e22" : "#c83e2b");
       elPatienceLabel.textContent = order.timeLeft <= 0 ? "客人耐心：已催單！" : ("客人耐心：" + pct + "%");
       elPatienceTime.textContent = "剩餘 " + Math.ceil(order.timeLeft) + "s";
     }
@@ -867,7 +928,7 @@
       else if (n < order.minCubes) portionScore = (n / order.minCubes) * 20;
       else portionScore = Math.max(0, 20 - (n - order.maxCubes) * 4);
       var res = evaluateCurrentToppings();
-      var toppingScore = Math.max(0, 25 - res.err * 3 - res.ruleViolations * 6);
+      var toppingScore = Math.max(0, 25 - res.err * 2.5 - res.ruleViolations * 5);
       var patiencePenalty = order.timeLeft <= 0 ? 10 : 0;
       return Math.max(0, Math.min(100, Math.round(pickScore + cutScore + portionScore + toppingScore - patiencePenalty)));
     }
@@ -899,11 +960,13 @@
         { key: "milk", box: "boxMilk", count: "milkCount", minus: "milkMinus", plus: "milkPlus" },
         { key: "scoop", box: "boxScoop", count: "scoopCount", minus: "scoopMinus", plus: "scoopPlus" },
         { key: "green", box: "boxGreen", count: "greenCount", minus: "greenMinus", plus: "greenPlus" },
-        { key: "nata", box: "boxNata", count: "nataCount", minus: "nataMinus", plus: "nataPlus" }
+        { key: "nata", box: "boxNata", count: "nataCount", minus: "nataMinus", plus: "nataPlus" },
+        { key: "pearl", box: "boxPearl", count: "pearlCount", minus: "pearlMinus", plus: "pearlPlus" },
+        { key: "pudding", box: "boxPudding", count: "puddingCount", minus: "puddingMinus", plus: "puddingPlus" }
       ];
       for (var i = 0; i < map.length; i++) {
         var m = map[i], val = state.toppings[m.key];
-        document.getElementById(m.count).textContent = val + " 份";
+        document.getElementById(m.count).textContent = String(val);
         document.getElementById(m.box).classList.toggle("active", val > 0);
         document.getElementById(m.box).classList.toggle("locked", !canTop);
         document.getElementById(m.minus).disabled = !canTop || val <= 0;
@@ -949,7 +1012,7 @@
       state.ripePicked = 0;
       state.coreHits = 0;
       state.cubes = [];
-      state.toppings = { milk: 0, scoop: 0, green: 0, nata: 0 };
+      state.toppings = { milk: 0, scoop: 0, green: 0, nata: 0, pearl: 0, pudding: 0 };
       generateBasket();
     }
 
@@ -985,7 +1048,7 @@
       elOrderCard.innerHTML = formatOrderHtml(getCurrentOrder());
       updatePatienceUI();
       updateHud();
-      showToast("先看便利貼點單，再自己走到【砧板】切果、【冰台】放料！");
+      showToast("先看便利貼點單，再走到【砧板】切果、【冰台】放料！");
       switchScreen("play");
       playTone(500, 0.08);
     }
@@ -1115,47 +1178,82 @@
       state.currentStroke = [];
     });
 
-    function drawMangoMountain(c, cx, baseY, cubesList, tops, scale) {
+    function drawIceBowl(c, cx, baseY, cubesList, tops, iceBaseKey, scale) {
       var s = scale || 1;
+      var base = ICE_BASES[iceBaseKey] || ICE_BASES.mango;
       c.save(); c.translate(cx, baseY); c.scale(s, s);
-      c.fillStyle = "#fff"; c.strokeStyle = "#d9c2a3"; c.lineWidth = 2.5;
-      c.beginPath(); c.ellipse(0, 10, 56, 13, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = "#fff8eb"; c.strokeStyle = "#ecd7b4"; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(-44, 7); c.quadraticCurveTo(0, -66, 44, 7); c.closePath(); c.fill(); c.stroke();
 
+      // 碗座
+      c.fillStyle = base.bowlFill; c.strokeStyle = base.bowlStroke; c.lineWidth = 2.4;
+      c.beginPath(); c.ellipse(0, 12, 54, 12, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+
+      // 冰底山丘
+      c.fillStyle = base.iceFill; c.strokeStyle = base.iceStroke; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-43, 8); c.quadraticCurveTo(0, -62, 43, 8); c.closePath(); c.fill(); c.stroke();
+
+      // 芒果塊
       for (var i = 0; i < cubesList.length; i++) {
         var cube = cubesList[i];
-        var cy = (cube.y - 274) * 0.8 + 4;
+        var cy = (cube.y - 274) * 0.78 + 4;
         c.fillStyle = cube.color; c.strokeStyle = "#8f4e09"; c.lineWidth = 1.2;
-        c.fillRect(cube.offsetX * 0.8 - 5, cy - 5, 10, 10);
-        c.strokeRect(cube.offsetX * 0.8 - 5, cy - 5, 10, 10);
+        c.fillRect(cube.offsetX * 0.76 - 5, cy - 5, 10, 10);
+        c.strokeRect(cube.offsetX * 0.76 - 5, cy - 5, 10, 10);
       }
+
+      // 椰果
       if (tops.nata > 0) {
-        var ns = [[-26, 2], [26, 2], [-14, 4], [14, 4], [0, 5], [-20, -3], [20, -3], [0, -6]];
+        var ns = [[-28, 3], [28, 3], [-16, 6], [16, 6], [0, 7], [-22, -4], [22, -4]];
         for (var j = 0; j < Math.min(ns.length, tops.nata * 2); j++) {
-          c.fillStyle = "rgba(244,252,255,0.95)"; c.strokeStyle = "#9bc2cf";
+          c.fillStyle = "rgba(244,252,255,0.96)"; c.strokeStyle = "#8eb8c7";
           c.fillRect(ns[j][0] - 4, ns[j][1] - 4, 8, 8); c.strokeRect(ns[j][0] - 4, ns[j][1] - 4, 8, 8);
         }
       }
+
+      // 黑糖珍珠（有反光點）
+      if (tops.pearl > 0) {
+        var ps = [[-32, 6], [-21, 9], [-10, 8], [10, 8], [21, 9], [32, 6], [-16, 12], [0, 12], [16, 12]];
+        for (var pIdx = 0; pIdx < Math.min(ps.length, tops.pearl * 2); pIdx++) {
+          var px = ps[pIdx][0], py = ps[pIdx][1];
+          c.fillStyle = "#261611"; c.beginPath(); c.arc(px, py, 4.4, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "rgba(255,255,255,0.55)"; c.beginPath(); c.arc(px - 1.4, py - 1.4, 1.3, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      // 情人果
       if (tops.green > 0) {
-        c.strokeStyle = "#6ca832"; c.lineWidth = 2.5;
+        c.strokeStyle = "#5c9e28"; c.lineWidth = 2.4;
         var gs = [[-24, -14, -10, -20], [10, -20, 24, -12], [-10, -8, 10, -14], [-18, -24, -6, -28], [6, -28, 18, -22]];
         for (var m = 0; m < Math.min(gs.length, tops.green); m++) {
           c.beginPath(); c.moveTo(gs[m][0], gs[m][1]); c.lineTo(gs[m][2], gs[m][3]); c.stroke();
         }
       }
+
+      // 煉乳淋線
       if (tops.milk > 0) {
-        c.strokeStyle = "rgba(255,250,232,0.96)"; c.lineWidth = 2 + tops.milk * 0.9;
+        c.strokeStyle = "rgba(255,252,240,0.96)"; c.lineWidth = 1.8 + tops.milk * 0.7;
         for (var w = 0; w < tops.milk; w++) {
-          var yOff = w * 5 - 10;
+          var yOff = w * 4.5 - 12;
           c.beginPath(); c.moveTo(-22, -24 + yOff); c.quadraticCurveTo(0, -10 + yOff, 22, -22 + yOff); c.stroke();
         }
       }
+
+      // 芒果冰淇淋球
       if (tops.scoop > 0) {
-        var sp = [[0, -44], [-13, -39], [13, -39], [-7, -52], [7, -52]];
+        var sp = [[0, -43], [-14, -37], [14, -37], [-7, -51], [7, -51]];
         for (var sIdx = 0; sIdx < tops.scoop; sIdx++) {
-          c.fillStyle = "#ff9914"; c.strokeStyle = "#b55d00"; c.lineWidth = 1.8;
-          c.beginPath(); c.arc(sp[sIdx][0], sp[sIdx][1], 10, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = "#ff9f1c"; c.strokeStyle = "#b55d00"; c.lineWidth = 1.7;
+          c.beginPath(); c.arc(sp[sIdx][0], sp[sIdx][1], 9.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        }
+      }
+
+      // 手工焦糖布丁
+      if (tops.pudding > 0) {
+        var pudPos = [[-22, -33], [22, -33], [0, -56]];
+        for (var pd = 0; pd < Math.min(pudPos.length, tops.pudding); pd++) {
+          var bx = pudPos[pd][0], by = pudPos[pd][1];
+          c.fillStyle = "#f7d46c"; c.strokeStyle = "#b37c24"; c.lineWidth = 1.5;
+          c.beginPath(); c.moveTo(bx - 8, by + 6); c.lineTo(bx + 8, by + 6); c.lineTo(bx + 6, by - 5); c.lineTo(bx - 6, by - 5); c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = "#7a3b12"; c.fillRect(bx - 6, by - 6.5, 12, 3);
         }
       }
       c.restore();
@@ -1163,18 +1261,20 @@
 
     function renderCuttingScene() {
       wctx.clearRect(0, 0, 400, 330);
-      wctx.fillStyle = "#f4e3c6"; wctx.fillRect(0, 0, 400, 330);
-      wctx.strokeStyle = "#cfa46d"; wctx.lineWidth = 6;
-      wctx.strokeRect(18, 18, 364, 294);
+      var grad = wctx.createLinearGradient(0, 0, 0, 330);
+      grad.addColorStop(0, "#faedd7"); grad.addColorStop(1, "#ebd3ae");
+      wctx.fillStyle = grad; wctx.fillRect(0, 0, 400, 330);
+      wctx.strokeStyle = "#c4985f"; wctx.lineWidth = 6;
+      wctx.strokeRect(16, 16, 368, 298);
 
-      wctx.fillStyle = "#6c431f"; wctx.font = "bold 15px sans-serif"; wctx.textAlign = "center";
-      wctx.fillText("砧板切果區・滑 4 刀井字 (" + state.strokes.length + "/" + REQUIRED_CUTS + ")", 200, 52);
+      wctx.fillStyle = "#5c3614"; wctx.font = "bold 15px sans-serif"; wctx.textAlign = "center";
+      wctx.fillText("砧板切果區・滑 4 刀井字 (" + state.strokes.length + "/" + REQUIRED_CUTS + ")", 200, 50);
 
       wctx.save(); wctx.translate(200, 196);
       wctx.fillStyle = state.selectedFruit.quality === "ripe" ? "#ffae19" : (state.selectedFruit.quality === "unripe" ? "#d5d85a" : "#c77826");
       wctx.beginPath(); wctx.ellipse(0, 0, 82, 102, 0, 0, Math.PI * 2); wctx.fill();
       wctx.lineWidth = 6; wctx.strokeStyle = "#d94f21"; wctx.stroke();
-      wctx.fillStyle = "rgba(255,250,240,0.82)";
+      wctx.fillStyle = "rgba(255,250,240,0.84)";
       wctx.beginPath(); wctx.ellipse(0, 0, CORE_HIT_RADIUS * 1.35, CORE_HIT_RADIUS * 1.75, 0, 0, Math.PI * 2); wctx.fill();
       wctx.restore();
 
@@ -1197,50 +1297,62 @@
         return;
       }
 
+      var order = getCurrentOrder();
       var st = getStation(state.playerX);
       wctx.clearRect(0, 0, 400, 330);
 
-      wctx.fillStyle = "#fff4dc"; wctx.fillRect(0, 0, 400, 195);
-      for (var a = 0; a < 10; a++) {
-        wctx.fillStyle = a % 2 === 0 ? "#eb8a1f" : "#fff8eb";
-        wctx.fillRect(a * 40, 0, 40, 28);
-      }
-      wctx.fillStyle = "#3c2618"; wctx.font = "bold 13px sans-serif"; wctx.textAlign = "center";
-      wctx.fillText("好吃芒果冰・2D 攤位（5單制）", 200, 46);
+      // 店面牆壁與遮雨棚
+      var wallGrad = wctx.createLinearGradient(0, 0, 0, 292);
+      wallGrad.addColorStop(0, "#fff8eb"); wallGrad.addColorStop(1, "#f6e4c4");
+      wctx.fillStyle = wallGrad; wctx.fillRect(0, 0, 400, 292);
 
-      wctx.fillStyle = "#edd3ac"; wctx.fillRect(0, 292, 400, 38);
-      wctx.strokeStyle = "#cfa876"; wctx.lineWidth = 2;
+      for (var a = 0; a < 10; a++) {
+        wctx.fillStyle = a % 2 === 0 ? "#8b5430" : "#fff5df";
+        wctx.beginPath();
+        wctx.moveTo(a * 40, 0); wctx.lineTo((a + 1) * 40, 0);
+        wctx.lineTo((a + 1) * 40 - 4, 28); wctx.lineTo(a * 40 + 4, 28);
+        wctx.closePath(); wctx.fill();
+      }
+
+      // 木牌招牌
+      wctx.fillStyle = "#5c3614"; wctx.beginPath(); wctx.roundRect(102, 36, 196, 28, 10); wctx.fill();
+      wctx.fillStyle = "#ffe9be"; wctx.font = "bold 12.5px sans-serif"; wctx.textAlign = "center";
+      wctx.fillText("阿嬤ㄟ冰果室・多品項攤位", 200, 55);
+
+      // 地板
+      wctx.fillStyle = "#e7c99e"; wctx.fillRect(0, 292, 400, 38);
+      wctx.strokeStyle = "#b88e5b"; wctx.lineWidth = 2;
       wctx.beginPath(); wctx.moveTo(0, 292); wctx.lineTo(400, 292); wctx.stroke();
 
       // 左側：櫃檯
-      wctx.fillStyle = st === "counter" ? "#fff1d0" : "#fffaf0";
-      wctx.strokeStyle = st === "counter" ? "#c85c24" : "#dca354";
+      wctx.fillStyle = st === "counter" ? "#fff0cf" : "#fffaf0";
+      wctx.strokeStyle = st === "counter" ? "#c0521a" : "#d6b07c";
       wctx.lineWidth = st === "counter" ? 2.5 : 1.5;
-      wctx.fillRect(6, 178, 106, 114); wctx.strokeRect(6, 178, 106, 114);
-      wctx.fillStyle = "#7c5c43"; wctx.font = "bold 10.5px sans-serif";
+      wctx.beginPath(); wctx.roundRect(6, 178, 106, 114, 10); wctx.fill(); wctx.stroke();
+      wctx.fillStyle = "#6b3f1d"; wctx.font = "bold 10.5px sans-serif";
       wctx.fillText("櫃檯(接單/給餐)", 59, 194);
 
       for (var q = 0; q < state.orders.length; q++) {
         var ord = state.orders[q];
         var qx = 19 + q * 20, qy = 252;
         var ratio = Math.max(0, ord.timeLeft / ord.maxTime);
-        wctx.fillStyle = ord.served ? "#cdebd7" : (q === state.activeOrderIdx ? "#ffe3b3" : "#f3e5cf");
+        wctx.fillStyle = ord.served ? "#cdebd7" : (q === state.activeOrderIdx ? "#ffe0a3" : "#f1e2c8");
         wctx.beginPath(); wctx.arc(qx, qy - 24, 8, 0, Math.PI * 2); wctx.fill();
-        wctx.strokeStyle = q === state.activeOrderIdx ? "#c85c24" : "#9c7b56";
+        wctx.strokeStyle = q === state.activeOrderIdx ? "#c0521a" : "#9c7b56";
         wctx.lineWidth = q === state.activeOrderIdx ? 2 : 1; wctx.stroke();
-        wctx.fillStyle = ord.served ? "#2f855a" : "#7c5c43";
+        wctx.fillStyle = ord.served ? "#2b7a5b" : "#755843";
         wctx.fillRect(qx - 6, qy - 15, 12, 20);
         wctx.fillStyle = "#ddd"; wctx.fillRect(qx - 8, qy - 38, 16, 3.5);
-        wctx.fillStyle = ord.served ? "#2f855a" : (ratio > 0.5 ? "#2f855a" : (ratio > 0.25 ? "#eb8a1f" : "#c83e2b"));
+        wctx.fillStyle = ord.served ? "#2b7a5b" : (ratio > 0.5 ? "#2b7a5b" : (ratio > 0.25 ? "#e67e22" : "#c83e2b"));
         wctx.fillRect(qx - 8, qy - 38, 16 * (ord.served ? 1 : ratio), 3.5);
       }
 
       // 中間：砧板
-      wctx.fillStyle = st === "board" ? "#fcebd0" : "#f9edd7";
-      wctx.strokeStyle = st === "board" ? "#c85c24" : "#dca354";
+      wctx.fillStyle = st === "board" ? "#fce7c4" : "#f8ead3";
+      wctx.strokeStyle = st === "board" ? "#c0521a" : "#d6b07c";
       wctx.lineWidth = st === "board" ? 2.5 : 1.5;
-      wctx.fillRect(118, 152, 154, 140); wctx.strokeRect(118, 152, 154, 140);
-      wctx.fillStyle = "#6c431f"; wctx.font = "bold 11.5px sans-serif";
+      wctx.beginPath(); wctx.roundRect(118, 152, 154, 140, 10); wctx.fill(); wctx.stroke();
+      wctx.fillStyle = "#6b3f1d"; wctx.font = "bold 11.5px sans-serif";
       wctx.fillText("砧板：拍聽聲音", 195, 170);
       for (var i = 0; i < state.basket.length; i++) {
         var f = state.basket[i];
@@ -1257,14 +1369,14 @@
         wctx.restore();
       }
 
-      // 右側：冰台（不顯示目標塊數，只顯示目前累積塊數）
-      wctx.fillStyle = st === "toppings" ? "#fff1d0" : "#fffaf0";
-      wctx.strokeStyle = st === "toppings" ? "#c85c24" : "#dca354";
+      // 右側：冰台
+      wctx.fillStyle = st === "toppings" ? "#fff0cf" : "#fffaf0";
+      wctx.strokeStyle = st === "toppings" ? "#c0521a" : "#d6b07c";
       wctx.lineWidth = st === "toppings" ? 2.5 : 1.5;
-      wctx.fillRect(278, 152, 114, 140); wctx.strokeRect(278, 152, 114, 140);
-      wctx.fillStyle = "#6c431f"; wctx.font = "bold 11px sans-serif";
+      wctx.beginPath(); wctx.roundRect(278, 152, 114, 140, 10); wctx.fill(); wctx.stroke();
+      wctx.fillStyle = "#6b3f1d"; wctx.font = "bold 10.5px sans-serif";
       wctx.fillText("冰台・已放 " + state.cubes.length + " 塊", 335, 170);
-      drawMangoMountain(wctx, 335, 266, state.cubes, state.toppings, 0.92);
+      drawIceBowl(wctx, 335, 266, state.cubes, state.toppings, order.iceBase, 0.92);
 
       // 老闆小人
       wctx.save(); wctx.translate(state.playerX, 306);
@@ -1331,9 +1443,9 @@
       elResultDesc.textContent = baseDesc + "・正在同步排行榜...";
 
       rctx.fillStyle = "#fff6e3"; rctx.fillRect(0, 0, 400, 245);
-      rctx.strokeStyle = "#e3be8a"; rctx.lineWidth = 4; rctx.strokeRect(10, 10, 380, 225);
-      drawMangoMountain(rctx, 108, 198, state.cubes, state.toppings, 1.0);
-      rctx.fillStyle = "#3c2618"; rctx.font = "bold 14px sans-serif"; rctx.fillText("好吃芒果冰・5單平均卡", 186, 48);
+      rctx.strokeStyle = "#d9b078"; rctx.lineWidth = 4; rctx.strokeRect(10, 10, 380, 225);
+      drawIceBowl(rctx, 108, 198, state.cubes, state.toppings, order.iceBase, 1.0);
+      rctx.fillStyle = "#3c2618"; rctx.font = "bold 14px sans-serif"; rctx.fillText("阿嬤ㄟ冰果室・5單平均卡", 186, 48);
       rctx.fillStyle = "#d9770e"; rctx.font = "bold 20px sans-serif"; rctx.fillText(tier.grade + " " + tier.name, 186, 86);
       rctx.fillStyle = "#3c2618"; rctx.font = "bold 34px sans-serif"; rctx.fillText(avgScore + " / 100", 186, 130);
       rctx.fillStyle = "#7c5c43"; rctx.font = "bold 11.5px sans-serif";
@@ -1403,14 +1515,13 @@
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.walkDir = 0;
     });
 
-    document.getElementById("milkMinus").addEventListener("click", function () { adjustTopping("milk", -1); });
-    document.getElementById("milkPlus").addEventListener("click", function () { adjustTopping("milk", 1); });
-    document.getElementById("scoopMinus").addEventListener("click", function () { adjustTopping("scoop", -1); });
-    document.getElementById("scoopPlus").addEventListener("click", function () { adjustTopping("scoop", 1); });
-    document.getElementById("greenMinus").addEventListener("click", function () { adjustTopping("green", -1); });
-    document.getElementById("greenPlus").addEventListener("click", function () { adjustTopping("green", 1); });
-    document.getElementById("nataMinus").addEventListener("click", function () { adjustTopping("nata", -1); });
-    document.getElementById("nataPlus").addEventListener("click", function () { adjustTopping("nata", 1); });
+    var toppingBtns = ["milk", "scoop", "green", "nata", "pearl", "pudding"];
+    for (var tb = 0; tb < toppingBtns.length; tb++) {
+      (function (k) {
+        document.getElementById(k + "Minus").addEventListener("click", function () { adjustTopping(k, -1); });
+        document.getElementById(k + "Plus").addEventListener("click", function () { adjustTopping(k, 1); });
+      })(toppingBtns[tb]);
+    }
 
     elBtnMute.addEventListener("click", function () {
       muted = !muted;
@@ -1418,7 +1529,7 @@
     });
     elBtnDownload.addEventListener("click", function () {
       var link = document.createElement("a");
-      link.download = "mango-ice-5orders-score.png";
+      link.download = "ice-shop-5orders-score.png";
       link.href = elResultCanvas.toDataURL("image/png");
       link.click();
     });
