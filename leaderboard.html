@@ -1,153 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>排行榜 - 遊戲大廳</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>遊戲排行榜 - 我的小遊戲大廳</title>
   <style>
-    :root {
-      --bg: #fff4df;
-      --card: #fffcf5;
-      --ink: #3c2618;
-      --muted: #7c5c43;
-      --accent: #eb8a1f;
-      --border: #edd3ac;
-    }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      min-height: 100dvh;
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-      background: radial-gradient(circle at top, #fff9ec, var(--bg));
-      color: var(--ink);
-      display: flex;
-      justify-content: center;
-      padding: 16px 12px;
+      padding: 28px 20px 40px;
+      font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      background: #f0f6ff;
+      color: #13294b;
     }
-
-    .app {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 22px;
-      box-shadow: 0 14px 36px rgba(84, 50, 18, 0.12);
-      overflow: hidden;
-      align-self: flex-start;
-    }
-
+    main { max-width: 960px; margin: 0 auto; }
     header {
-      background: #fcebd0;
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px 10px;
-    }
-
-    .brand { font-size: 18px; font-weight: 900; margin-bottom: 10px; }
-
-    nav {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    nav a {
-      text-decoration: none;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #fff8eb;
-      color: var(--muted);
-    }
-
-    nav a.active {
-      background: #ffebc2;
-      border-color: #e6952c;
-      color: #6b3600;
-    }
-
-    main { padding: 16px; }
-
-    .status {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin: 0 0 12px;
-      text-align: center;
-    }
-
-    .board-list {
-      display: grid;
-      gap: 8px;
-    }
-
-    .row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #fffaf0;
-      border: 1.5px solid var(--border);
-      font-size: 14px;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0 0 6px; font-size: 2rem; }
+    .subtitle { margin: 0; color: #476289; }
+    .panel-card {
+      max-width: 640px;
+      padding: 24px;
+      border-radius: 16px;
+      background: #fff;
+      border: 2px solid #c7dcfa;
+      line-height: 1.7;
+    }
+    .panel-card h2 { margin: 0 0 6px; font-size: 1.35rem; }
+    .week-badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.82rem;
       font-weight: 700;
     }
-
-    .row.top1 { background: #fff0c2; border-color: #e6a82e; }
-    .row.top2 { background: #f5f5f5; border-color: #cfcfcf; }
-    .row.top3 { background: #f8e4d4; border-color: #d6a27a; }
-
-    .left { display: flex; align-items: center; gap: 10px; }
-    .rank {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background: #fff;
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 900;
+    .board-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
     }
-
-    .score { color: #b86109; font-weight: 900; }
-
-    .back-btn {
-      display: block;
-      margin-top: 16px;
-      text-align: center;
+    .board-list {
+      margin: 0 0 16px;
+      padding-left: 0;
+      list-style: none;
+    }
+    .board-list li {
+      padding: 8px 4px;
+      border-bottom: 1px solid #e6effc;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .board-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .primary-btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
       text-decoration: none;
-      padding: 10px;
-      border-radius: 12px;
-      background: #fff;
-      color: var(--ink);
-      border: 1.5px solid var(--border);
-      font-weight: 800;
-      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .secondary-btn {
+      display: inline-block;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #c7dcfa;
+      background: #f8fbff;
+      color: #13294b;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <main>
     <header>
-      <div class="brand">🏆 排行榜</div>
-      <nav>
-        <a href="./index.html">遊戲大廳</a>
-        <a href="./leaderboard.html" class="active">排行榜</a>
-        <a href="./about.html">作者介紹</a>
-      </nav>
+      <div>
+        <h1>遊戲排行榜</h1>
+        <p class="subtitle">每週一自動更新・本週前 10 名最高分紀錄</p>
+      </div>
+      <a class="secondary-btn" href="./index.html">← 回大廳</a>
     </header>
 
-    <main>
-      <p class="status" id="statusText">正在讀取《好吃芒果冰》排行榜...</p>
-      <div class="board-list" id="boardList"></div>
-      <a class="back-btn" href="./mango.html">去挑戰《好吃芒果冰》</a>
-    </main>
-  </div>
+    <section class="panel-card">
+      <h2>本週排行榜（前 10 名）</h2>
+      <div class="week-badge" id="week-badge">週期計算中...</div>
+      <div class="board-tabs" id="board-tabs"></div>
+      <p id="board-status">讀取中...</p>
+      <ol class="board-list" id="board-list"></ol>
+      <div class="board-actions">
+        <button class="secondary-btn" id="refresh-btn">重新整理</button>
+        <a class="primary-btn" href="./index.html">回到遊戲列表</a>
+      </div>
+    </section>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -172,49 +131,110 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const statusText = document.getElementById("statusText");
-    const boardList = document.getElementById("boardList");
 
-    async function loadLeaderboard() {
+    const ADMIN_UIDS = ["jXcJdSXQBLX6y4zVjxrUKLlGVcB3"];
+    function formatPlayerName(name, uid) {
+      const safeName = name || "玩家";
+      return Boolean(uid) && ADMIN_UIDS.includes(uid) ? `★ ${safeName}` : safeName;
+    }
+
+    function getWeekKey(date = new Date()) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+    }
+
+    function normalizeName(name) {
+      return String(name || "").trim().toLowerCase();
+    }
+
+    const readyGames = [
+      { id: "mango", title: "芒果小遊戲" }
+    ];
+    let selectedBoardId = readyGames[0].id;
+
+    const weekBadgeEl = document.getElementById("week-badge");
+    const tabsEl = document.getElementById("board-tabs");
+    const statusEl = document.getElementById("board-status");
+    const listEl = document.getElementById("board-list");
+
+    async function renderLeaderboard() {
+      const currentWeekKey = getWeekKey();
+      weekBadgeEl.textContent = `目前週榜：${currentWeekKey}（每週一 00:00 重置）`;
+
+      tabsEl.innerHTML = "";
+      readyGames.forEach((g) => {
+        const b = document.createElement("button");
+        b.className = g.id === selectedBoardId ? "primary-btn" : "secondary-btn";
+        b.textContent = g.title;
+        b.onclick = () => {
+          selectedBoardId = g.id;
+          renderLeaderboard();
+        };
+        tabsEl.appendChild(b);
+      });
+
+      statusEl.textContent = "讀取中...";
+      listEl.innerHTML = "";
+
       try {
         const q = query(
-          collection(db, "leaderboards", "mango", "scores"),
+          collection(db, "leaderboards", selectedBoardId, "weeks", currentWeekKey, "scores"),
           orderBy("score", "desc"),
-          limit(20)
+          limit(200)
         );
         const snap = await getDocs(q);
-        boardList.innerHTML = "";
-
         if (snap.empty) {
-          statusText.textContent = "目前還沒有紀錄，快來當第一位吧！";
+          statusEl.textContent = "本週還沒有上榜紀錄，登入後玩一場就能搶頭香！";
           return;
         }
 
-        statusText.textContent = "《好吃芒果冰》Top " + snap.size + "（5 單平均最高分）";
-        let idx = 0;
-        snap.forEach((docSnap) => {
-          idx += 1;
-          const d = docSnap.data();
-          const row = document.createElement("div");
-          row.className = "row" + (idx <= 3 ? " top" + idx : "");
-          row.innerHTML =
-            '<div class="left"><span class="rank">' + idx + '</span><span>' +
-            escapeHtml(d.name || "玩家") + '</span></div>' +
-            '<span class="score">' + (d.score ?? 0) + ' 分</span>';
-          boardList.appendChild(row);
+        const bestByPlayer = new Map();
+        const nameToKey = new Map();
+
+        snap.docs.forEach((d) => {
+          const item = d.data();
+          const rawId = item.uid || d.id;
+          const normName = normalizeName(item.name);
+          let key = rawId;
+
+          if (!item.uid && normName && nameToKey.has(normName)) {
+            key = nameToKey.get(normName);
+          } else if (normName && !nameToKey.has(normName)) {
+            nameToKey.set(normName, key);
+          }
+
+          const score = Number(item.score) || 0;
+          const prev = bestByPlayer.get(key);
+          if (!prev || score > (Number(prev.score) || 0)) {
+            bestByPlayer.set(key, { ...item, score });
+          }
+        });
+
+        const rows = [...bestByPlayer.values()]
+          .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
+          .slice(0, 10);
+
+        statusEl.textContent = "";
+        rows.forEach((item, idx) => {
+          const li = document.createElement("li");
+          const left = document.createElement("span");
+          const right = document.createElement("strong");
+          left.textContent = `#${idx + 1} ${formatPlayerName(item.name, item.uid)}`;
+          right.textContent = `${item.score} 分`;
+          li.append(left, right);
+          listEl.appendChild(li);
         });
       } catch (err) {
-        statusText.textContent = "讀取失敗（" + (err?.code || "權限或網路錯誤") + "）";
+        statusEl.textContent = "尚未讀取到資料，請確認 Firestore 規則允許讀寫 weeks 路徑。";
       }
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    loadLeaderboard();
+    document.getElementById("refresh-btn").onclick = renderLeaderboard;
+    renderLeaderboard();
   </script>
 </body>
 </html>
