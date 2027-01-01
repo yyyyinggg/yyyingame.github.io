@@ -185,8 +185,8 @@
 
     .walk-bar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       margin-top: 7px;
     }
 
@@ -195,7 +195,7 @@
       background: #fff8ea;
       color: #3c2618;
       border-radius: 9px;
-      padding: 6px 4px;
+      padding: 6px 2px;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
@@ -205,6 +205,14 @@
       background: #ffebc2;
       border-color: #c85c24;
       color: #6b3600;
+    }
+
+    .station-hint {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #8f4700;
+      margin: 5px 0 0;
     }
 
     .controls { margin-top: 8px; display: grid; gap: 7px; }
@@ -222,7 +230,7 @@
     }
 
     .top-item.active { background: #e3f4e9; border-color: #7cc49b; }
-    .top-item.locked { opacity: 0.55; }
+    .top-item.locked { opacity: 0.52; }
     .top-name { font-size: 12px; font-weight: 800; color: #5b3410; }
     .top-item.active .top-name { color: #1f5e3b; }
 
@@ -341,10 +349,10 @@
         <div class="auth-note" id="authStatusNote">身分確認中...</div>
         <p>
           一回合接待 <strong>5 位排隊客人</strong>，最後以「<strong>5 單總分 ÷ 5</strong>」計算平均成績！<br />
-          ・<strong>90 秒耐心條</strong>：目前接單正常倒數，排隊中的客人慢速扣<br />
-          ・<strong>左側櫃檯</strong>：切換 5 位客人的模糊客單（「一點、一些、先不要」）<br />
-          ・<strong>中間砧板</strong>：反覆拍聽芒果聲音 → 按綠鈕鎖定 → 滑井字切塊<br />
-          ・<strong>右側冰台</strong>：疊冰山、調配料（0～5 份）、出餐賺金幣！
+          ・<strong>180 秒耐心條</strong>：目前接單正常倒數，排隊中的客人慢速扣<br />
+          ・<strong>站到櫃檯</strong>：接單切換客人、端冰給餐結算<br />
+          ・<strong>站到砧板</strong>：反覆拍聽芒果聲音 → 鎖定 → 滑井字切塊<br />
+          ・<strong>站到冰台</strong>：疊冰山、調配料（0～5 份）
         </p>
         <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">走進 2D 店面開工！</button>
       </div>
@@ -354,7 +362,7 @@
       <div class="queue-tabs" id="queueTabs"></div>
       <div class="patience-meta">
         <span id="patienceLabel">客人耐心：100%</span>
-        <span id="patienceTime">剩餘 90s</span>
+        <span id="patienceTime">剩餘 180s</span>
       </div>
       <div class="patience-wrap">
         <div class="patience-bar" id="patienceBar"></div>
@@ -368,8 +376,10 @@
         <button class="walk-btn" id="btnWalkLeft" type="button">← 左走</button>
         <button class="walk-btn" id="btnGoCounter" type="button">櫃檯</button>
         <button class="walk-btn" id="btnGoBoard" type="button">砧板</button>
+        <button class="walk-btn" id="btnGoToppings" type="button">冰台</button>
         <button class="walk-btn" id="btnWalkRight" type="button">右走 →</button>
       </div>
+      <div class="station-hint" id="stationHint">目前站位：櫃檯（可接單／給餐）</div>
 
       <div class="controls">
         <button class="btn confirm-pick" id="btnConfirmPick" type="button" disabled>先點一顆芒果聽聽看</button>
@@ -407,7 +417,7 @@
             </div>
           </div>
         </div>
-        <button class="btn finish" id="btnFinish" type="button">端給目前這位客人（完成 1/5）</button>
+        <button class="btn finish" id="btnFinish" type="button">請先走到櫃檯給餐</button>
       </div>
       <div class="toast" id="toast"></div>
     </section>
@@ -549,7 +559,13 @@
     var CORE_HIT_RADIUS = 16;
     var MAX_TOPPING = 5;
     var ORDER_COUNT = 5;
-    var ORDER_DURATION = 90;
+    var ORDER_DURATION = 180;
+
+    function getStation(x) {
+      if (x < 118) return "counter";
+      if (x < 276) return "board";
+      return "toppings";
+    }
 
     function loadCoins() {
       try {
@@ -651,6 +667,7 @@
     var elOrderCard = document.getElementById("orderCard");
     var elHudCoins = document.getElementById("hudCoins");
     var elHudProgress = document.getElementById("hudProgress");
+    var elStationHint = document.getElementById("stationHint");
     var elBtnMute = document.getElementById("btnMute");
     var elBtnStart = document.getElementById("btnStart");
     var elBtnConfirmPick = document.getElementById("btnConfirmPick");
@@ -708,7 +725,7 @@
     var state = {
       mode: "start",
       phase: "pick",
-      playerX: 200,
+      playerX: 64,
       walkDir: 0,
       coins: loadCoins(),
       roundCoins: 0,
@@ -750,12 +767,15 @@
         btn.textContent = o.served ? ("✓" + (i + 1)) : ("單" + (i + 1));
         (function (idx) {
           btn.addEventListener("click", function () {
+            if (getStation(state.playerX) !== "counter") {
+              showToast("接單要走到左側【櫃檯】才能切換客人喔！");
+              return;
+            }
             if (state.orders[idx].served) {
               showToast("第 " + (idx + 1) + " 單已經出餐囉（" + state.orders[idx].score + " 分）");
               return;
             }
             state.activeOrderIdx = idx;
-            state.playerX = 72;
             elOrderCard.innerHTML = formatOrderHtml(getCurrentOrder());
             renderQueueTabs(); updatePatienceUI();
             showToast("切換到第 " + (idx + 1) + " 位客人");
@@ -808,8 +828,21 @@
       elResult.classList.toggle("active", name === "result");
     }
 
-    function syncToppingUI() {
-      var canTop = state.cubes.length > 0;
+    function syncStationAndButtons() {
+      var st = getStation(state.playerX);
+      var atCounter = st === "counter";
+      var atBoard = st === "board";
+      var atToppings = st === "toppings";
+
+      document.getElementById("btnGoCounter").classList.toggle("active", atCounter);
+      document.getElementById("btnGoBoard").classList.toggle("active", atBoard);
+      document.getElementById("btnGoToppings").classList.toggle("active", atToppings);
+
+      if (atCounter) elStationHint.textContent = "目前站位：櫃檯（可接單／給餐）";
+      else if (atBoard) elStationHint.textContent = "目前站位：砧板（可拍聽芒果／滑井字切塊）";
+      else elStationHint.textContent = "目前站位：冰台（可放料 0～5 份）";
+
+      var canTop = atToppings && state.cubes.length > 0;
       var map = [
         { key: "milk", box: "boxMilk", count: "milkCount", minus: "milkMinus", plus: "milkPlus" },
         { key: "scoop", box: "boxScoop", count: "scoopCount", minus: "scoopMinus", plus: "scoopPlus" },
@@ -824,14 +857,13 @@
         document.getElementById(m.minus).disabled = !canTop || val <= 0;
         document.getElementById(m.plus).disabled = !canTop || val >= MAX_TOPPING;
       }
-      document.getElementById("btnGoCounter").classList.toggle("active", state.playerX < 130);
-      document.getElementById("btnGoBoard").classList.toggle("active", state.playerX >= 130 && state.playerX < 275);
-    }
 
-    function updateConfirmBtn() {
       if (state.phase === "pick") {
         elBtnConfirmPick.style.display = "inline-flex";
-        if (state.candidateIdx === -1) {
+        if (!atBoard) {
+          elBtnConfirmPick.disabled = true;
+          elBtnConfirmPick.textContent = "走到【砧板】才能挑果＆切芒果";
+        } else if (state.candidateIdx === -1) {
           elBtnConfirmPick.disabled = true;
           elBtnConfirmPick.textContent = "先點一顆芒果聽聽看";
         } else {
@@ -841,16 +873,23 @@
       } else {
         elBtnConfirmPick.style.display = "none";
       }
+
+      var doneCount = getServedCount();
+      elBtnFinish.disabled = submittingScore;
+      if (!atCounter) {
+        elBtnFinish.textContent = "請先走到左側【櫃檯】給餐";
+      } else {
+        elBtnFinish.textContent = doneCount === ORDER_COUNT - 1
+          ? "在櫃檯送出最後一單看總成績！"
+          : ("在櫃檯給餐（完成 " + (doneCount + 1) + "/" + ORDER_COUNT + "）");
+      }
     }
 
     function updateHud() {
       var doneCount = getServedCount();
       elHudCoins.textContent = "🪙 " + state.coins;
       elHudProgress.textContent = doneCount + "/" + ORDER_COUNT + "單";
-      elBtnFinish.textContent = doneCount === ORDER_COUNT - 1
-        ? "送出最後一單看總成績！"
-        : ("端給目前客人（完成 " + (doneCount + 1) + "/" + ORDER_COUNT + "）");
-      syncToppingUI(); updateConfirmBtn();
+      syncStationAndButtons();
     }
 
     function resetWorkbench() {
@@ -877,25 +916,24 @@
       state.selectedFruit = null;
       state.strokes = [];
       state.hitCoreThisFruit = false;
-      updateConfirmBtn();
+      syncStationAndButtons();
     }
 
     function startGame() {
       submittingScore = false;
-      elBtnFinish.disabled = false;
       state.roundCoins = 0;
       state.orders = [];
       for (var i = 0; i < ORDER_COUNT; i++) {
         state.orders.push(generateFuzzyOrder(i));
       }
       state.activeOrderIdx = 0;
-      state.playerX = 200;
+      state.playerX = 64;
       resetWorkbench();
       renderQueueTabs();
       elOrderCard.innerHTML = formatOrderHtml(getCurrentOrder());
       updatePatienceUI();
       updateHud();
-      showToast("5 位客人排隊中！全部出完算平均分（總和 ÷ 5）");
+      showToast("先在【櫃檯】聽單，再去【砧板】切果、【冰台】放料！");
       switchScreen("play");
       playTone(500, 0.08);
     }
@@ -906,11 +944,14 @@
     }
 
     function confirmPickAndCut() {
+      if (getStation(state.playerX) !== "board") {
+        showToast("請先走到中間【砧板】喔！");
+        return;
+      }
       if (state.phase !== "pick" || state.candidateIdx === -1) return;
       state.selectedFruit = state.basket[state.candidateIdx];
       state.phase = "cut";
       state.strokes = []; state.hitCoreThisFruit = false;
-      state.playerX = 195;
       showToast("鎖定第 " + (state.candidateIdx + 1) + " 顆！在砧板果肉上滑 4 刀井字");
       playTone(620, 0.08); updateHud();
     }
@@ -925,16 +966,22 @@
         state.cubes.push({ offsetX: Math.max(-36, Math.min(36, offsetX)), y: 274 - Math.min(row, 6) * 10, color: baseColor, size: 12 });
       }
       state.fruitsCut += 1;
-      if (quality === "ripe") { state.ripePicked += 1; showToast("切好了！完熟加分，目前 " + state.cubes.length + " 塊"); playTone(790, 0.12); }
-      else if (quality === "unripe") { showToast("切好了！稍微生一點，目前 " + state.cubes.length + " 塊"); playTone(430, 0.1); }
-      else { showToast("切好了！有點太熟了，目前 " + state.cubes.length + " 塊"); playTone(300, 0.12, "sawtooth"); }
+      if (quality === "ripe") { state.ripePicked += 1; showToast("切好了！完熟加分，去右側【冰台】放料吧"); playTone(790, 0.12); }
+      else if (quality === "unripe") { showToast("切好了！稍微生一點，去右側【冰台】放料吧"); playTone(430, 0.1); }
+      else { showToast("切好了！有點太熟了，去右側【冰台】放料吧"); playTone(300, 0.12, "sawtooth"); }
       updateHud(); generateBasket();
     }
 
     function adjustTopping(key, delta) {
       if (state.mode !== "play") return;
-      if (state.cubes.length === 0) { showToast("先切完至少一顆芒果再加料喔！"); return; }
-      state.playerX = 335;
+      if (getStation(state.playerX) !== "toppings") {
+        showToast("放料要走到右側【冰台】才能操作喔！");
+        return;
+      }
+      if (state.cubes.length === 0) {
+        showToast("先在砧板切完至少一顆芒果再放料喔！");
+        return;
+      }
       var next = Math.max(0, Math.min(MAX_TOPPING, state.toppings[key] + delta));
       if (next === state.toppings[key]) return;
       state.toppings[key] = next;
@@ -945,16 +992,21 @@
     elWorldCanvas.addEventListener("pointerdown", function (e) {
       if (state.mode !== "play") return;
       var pos = getCanvasPos(elWorldCanvas, e);
+      var st = getStation(state.playerX);
 
+      // 點擊排隊客人（接單區）
       for (var q = 0; q < state.orders.length; q++) {
         var qx = 19 + q * 20, qy = 248;
         if (Math.hypot(pos.x - qx, pos.y - qy) <= 14) {
+          if (st !== "counter") {
+            showToast("接單要走到左側【櫃檯】才能跟客人點餐！");
+            return;
+          }
           if (state.orders[q].served) {
             showToast("第 " + (q + 1) + " 單已經出餐囉");
             return;
           }
           state.activeOrderIdx = q;
-          state.playerX = 72;
           renderQueueTabs(); updatePatienceUI();
           elOrderCard.innerHTML = formatOrderHtml(getCurrentOrder());
           showToast("切換到第 " + (q + 1) + " 位客人");
@@ -962,22 +1014,28 @@
         }
       }
 
-      if (state.phase === "pick") {
-        for (var i = 0; i < state.basket.length; i++) {
-          var f = state.basket[i];
-          if (Math.hypot(pos.x - f.x, pos.y - f.y) <= 24) {
-            f.pulse = 1;
-            playKnockSound(f.quality);
-            state.candidateIdx = i;
-            state.playerX = f.x;
-            showToast("聽了第 " + (i + 1) + " 顆～確定後按下方綠鈕！");
-            updateConfirmBtn();
-            return;
-          }
+      // 拍果＆切果（砧板區）
+      if (pos.x >= 118 && pos.x <= 276 && pos.y >= 150 && pos.y <= 305) {
+        if (st !== "board") {
+          showToast("切水果要走到中間【砧板】才能操作喔！");
+          return;
         }
-      } else if (state.phase === "cut" && pos.x >= 118 && pos.x <= 272 && pos.y >= 150 && pos.y <= 305) {
-        state.drawing = true;
-        state.currentStroke = [pos];
+        if (state.phase === "pick") {
+          for (var i = 0; i < state.basket.length; i++) {
+            var f = state.basket[i];
+            if (Math.hypot(pos.x - f.x, pos.y - f.y) <= 24) {
+              f.pulse = 1;
+              playKnockSound(f.quality);
+              state.candidateIdx = i;
+              showToast("聽了第 " + (i + 1) + " 顆～確定後按下方綠鈕！");
+              syncStationAndButtons();
+              return;
+            }
+          }
+        } else if (state.phase === "cut") {
+          state.drawing = true;
+          state.currentStroke = [pos];
+        }
       }
     });
 
@@ -1051,6 +1109,7 @@
 
     function renderWorld2D() {
       var order = getCurrentOrder();
+      var st = getStation(state.playerX);
       wctx.clearRect(0, 0, 400, 330);
 
       wctx.fillStyle = "#fff4dc"; wctx.fillRect(0, 0, 400, 195);
@@ -1065,10 +1124,13 @@
       wctx.strokeStyle = "#cfa876"; wctx.lineWidth = 2;
       wctx.beginPath(); wctx.moveTo(0, 292); wctx.lineTo(400, 292); wctx.stroke();
 
-      wctx.fillStyle = "#fffaf0"; wctx.strokeStyle = "#dca354"; wctx.lineWidth = 1.5;
+      // 左側：櫃檯（接單／給餐）
+      wctx.fillStyle = st === "counter" ? "#fff1d0" : "#fffaf0";
+      wctx.strokeStyle = st === "counter" ? "#c85c24" : "#dca354";
+      wctx.lineWidth = st === "counter" ? 2.5 : 1.5;
       wctx.fillRect(6, 178, 106, 114); wctx.strokeRect(6, 178, 106, 114);
       wctx.fillStyle = "#7c5c43"; wctx.font = "bold 10.5px sans-serif";
-      wctx.fillText("排隊客人(5位)", 59, 194);
+      wctx.fillText("櫃檯(接單/給餐)", 59, 194);
 
       for (var q = 0; q < state.orders.length; q++) {
         var ord = state.orders[q];
@@ -1085,12 +1147,15 @@
         wctx.fillRect(qx - 8, qy - 38, 16 * (ord.served ? 1 : ratio), 3.5);
       }
 
-      wctx.fillStyle = "#f9edd7"; wctx.strokeStyle = "#dca354"; wctx.lineWidth = 1.5;
+      // 中間：砧板（切水果）
+      wctx.fillStyle = st === "board" ? "#fcebd0" : "#f9edd7";
+      wctx.strokeStyle = st === "board" ? "#c85c24" : "#dca354";
+      wctx.lineWidth = st === "board" ? 2.5 : 1.5;
       wctx.fillRect(118, 152, 154, 140); wctx.strokeRect(118, 152, 154, 140);
 
       if (state.phase === "pick") {
         wctx.fillStyle = "#6c431f"; wctx.font = "bold 11.5px sans-serif";
-        wctx.fillText("拍聽聲音（可重挑）", 195, 170);
+        wctx.fillText("砧板：拍聽聲音", 195, 170);
         for (var i = 0; i < state.basket.length; i++) {
           var f = state.basket[i];
           var isSel = state.candidateIdx === i;
@@ -1120,20 +1185,24 @@
         var allStrokes = state.strokes.slice();
         if (state.drawing) allStrokes.push(state.currentStroke);
         for (var s = 0; s < allStrokes.length; s++) {
-          var st = allStrokes[s];
-          if (st.length < 2) continue;
-          wctx.beginPath(); wctx.moveTo(st[0].x, st[0].y);
-          for (var p = 1; p < st.length; p++) wctx.lineTo(st[p].x, st[p].y);
+          var stLine = allStrokes[s];
+          if (stLine.length < 2) continue;
+          wctx.beginPath(); wctx.moveTo(stLine[0].x, stLine[0].y);
+          for (var p = 1; p < stLine.length; p++) wctx.lineTo(stLine[p].x, stLine[p].y);
           wctx.stroke();
         }
       }
 
-      wctx.fillStyle = "#fffaf0"; wctx.strokeStyle = "#dca354"; wctx.lineWidth = 1.5;
+      // 右側：冰台（放料疊冰）
+      wctx.fillStyle = st === "toppings" ? "#fff1d0" : "#fffaf0";
+      wctx.strokeStyle = st === "toppings" ? "#c85c24" : "#dca354";
+      wctx.lineWidth = st === "toppings" ? 2.5 : 1.5;
       wctx.fillRect(278, 152, 114, 140); wctx.strokeRect(278, 152, 114, 140);
-      wctx.fillStyle = "#6c431f"; wctx.font = "bold 11px sans-serif";
-      wctx.fillText(state.cubes.length + " 塊(" + order.minCubes + "~" + order.maxCubes + ")", 335, 170);
+      wctx.fillStyle = "#6c431f"; wctx.font = "bold 10.5px sans-serif";
+      wctx.fillText("冰台 " + state.cubes.length + "塊(" + order.minCubes + "~" + order.maxCubes + ")", 335, 170);
       drawMangoMountain(wctx, 335, 266, state.cubes, state.toppings, 0.92);
 
+      // 老闆小人
       wctx.save(); wctx.translate(state.playerX, 306);
       wctx.fillStyle = "#2563eb"; wctx.beginPath(); wctx.arc(0, -24, 9, 0, Math.PI * 2); wctx.fill();
       wctx.fillStyle = "#13294b"; wctx.fillRect(-7, -15, 14, 14);
@@ -1144,6 +1213,10 @@
     async function serveCurrentOrder() {
       var order = getCurrentOrder();
       if (!order || order.served || submittingScore) return;
+      if (getStation(state.playerX) !== "counter") {
+        showToast("給餐要走回左側【櫃檯】才能端給客人喔！");
+        return;
+      }
 
       var singleScore = calculateSingleOrderScore();
       var rewardCoins = calcCoinReward(singleScore, order.timeLeft);
@@ -1255,8 +1328,9 @@
 
     document.getElementById("btnWalkLeft").addEventListener("pointerdown", function () { state.walkDir = -1; });
     document.getElementById("btnWalkRight").addEventListener("pointerdown", function () { state.walkDir = 1; });
-    document.getElementById("btnGoCounter").addEventListener("click", function () { state.playerX = 72; });
-    document.getElementById("btnGoBoard").addEventListener("click", function () { state.playerX = 195; });
+    document.getElementById("btnGoCounter").addEventListener("click", function () { state.playerX = 64; syncStationAndButtons(); });
+    document.getElementById("btnGoBoard").addEventListener("click", function () { state.playerX = 195; syncStationAndButtons(); });
+    document.getElementById("btnGoToppings").addEventListener("click", function () { state.playerX = 335; syncStationAndButtons(); });
     window.addEventListener("pointerup", function () { state.walkDir = 0; });
 
     window.addEventListener("keydown", function (e) {
