@@ -228,6 +228,10 @@
     .app.at-toppings:not(.cutting-mode) .board-actions-row,
     .app.at-counter:not(.cutting-mode) .board-actions-row { display: none; }
 
+    /* 只在櫃檯區顯示給餐鍵，砧板區與配料區都隱藏 */
+    .btn.finish { display: none; }
+    .app.at-counter:not(.cutting-mode) .btn.finish { display: inline-flex; }
+
     .walk-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 7px; }
     .walk-btn {
       border: 1.5px solid #d6b07c;
@@ -407,7 +411,7 @@
           <div class="toppings" id="toppingsPanel"></div>
         </div>
 
-        <button class="btn finish" id="btnFinish" type="button">請先走到左側【櫃檯／客人區】給餐</button>
+        <button class="btn finish" id="btnFinish" type="button">給餐</button>
       </div>
       <div class="toast" id="toast"></div>
     </section>
@@ -495,7 +499,7 @@
         await setDoc(scoreRef, { uid: user.uid, name: playerName, score: nextScore, weekKey, updatedAt: serverTimestamp() }, { merge: true });
         return { status: "saved", name: playerName, isNewBest: true };
       }
-      await setDoc(scoreRef, { uid: user.uid, name: playerName, weekKey, updatedAt: serverTimestamp() }, { merge: true });
+      await setDoc(scoreRef, { uid: user.uid, name: playerName, score: nextScore, weekKey, updatedAt: serverTimestamp() }, { merge: true });
       return { status: "saved", name: playerName, isNewBest: false };
     }
 
@@ -571,7 +575,7 @@
     }
 
     function buildOrder(slot) {
-      const personas = ["嘴饞客", "學生妹", "湯圓控", "珍珠控", "草莓少女", "隨緣客", "上班族"];
+      const personas = ["學生", "高中生", "大學生", "上班族", "路過客人", "常客", "午休族"];
       const baseKey = pickOne(Object.keys(ICE_BASES));
       const base = ICE_BASES[baseKey];
       const fruitInfo = FRUITS[base.fruit];
@@ -884,9 +888,7 @@
 
       const done = getServedCount();
       elBtnFinish.disabled = submittingScore;
-      elBtnFinish.textContent = !atCounter
-        ? "請先走到左側【櫃檯／客人區】給餐"
-        : (done === ORDER_COUNT - 1 ? "在櫃檯送出最後一單看成績！" : `在櫃檯給餐（${done + 1}/${ORDER_COUNT}）`);
+      elBtnFinish.textContent = done === ORDER_COUNT - 1 ? "送出最後一單看成績！" : `給餐（${done + 1}/${ORDER_COUNT}）`;
     }
 
     function updateHud() {
