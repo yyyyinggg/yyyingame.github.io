@@ -1,385 +1,214 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>YYYinGame</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>遊戲大廳</title>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg: #fff4df;
+      --card: #fffcf5;
+      --ink: #3c2618;
+      --muted: #7c5c43;
+      --accent: #eb8a1f;
+      --accent-dark: #b86109;
+      --border: #edd3ac;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
-      padding: 28px 20px 40px;
-      font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
-      background: #f0f6ff;
-      color: #13294b;
-    }
-    main { max-width: 960px; margin: 0 auto; }
-    header {
+      min-height: 100dvh;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #fff9ec, var(--bg));
+      color: var(--ink);
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    h1 { margin: 0 0 6px; font-size: 2rem; }
-    .subtitle { margin: 0; color: #476289; }
-    .status-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .current-label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #1d4ed8;
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .auth-pill {
-      padding: 8px 14px;
-      border-radius: 12px;
-      border: 2px solid #c7dcfa;
-      background: #fff;
-      color: #13294b;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .auth-pill:hover { border-color: #2563eb; }
-    .menu-btn {
-      width: 44px;
-      height: 44px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       justify-content: center;
-      gap: 5px;
-      border-radius: 12px;
-      border: 2px solid #c7dcfa;
-      background: #fff;
-      cursor: pointer;
+      padding: 16px 12px;
     }
-    .menu-btn span {
-      display: block;
-      width: 20px;
-      height: 2.5px;
-      border-radius: 2px;
-      background: #13294b;
-    }
-    .search-wrap { margin-bottom: 22px; }
-    .search-input {
+
+    .app {
       width: 100%;
-      max-width: 380px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 2px solid #c7dcfa;
-      background: #fff;
-      color: #13294b;
-      font-size: 0.96rem;
-      outline: none;
-    }
-    .search-input:focus { border-color: #2563eb; }
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(19, 41, 75, 0.35);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 20;
-    }
-    .backdrop.open { opacity: 1; pointer-events: auto; }
-    .drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: 270px;
-      height: 100%;
-      padding: 22px 18px;
-      background: #f8fbff;
-      border-left: 2px solid #c7dcfa;
-      transform: translateX(100%);
-      transition: transform 0.2s ease;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      overflow-y: auto;
-    }
-    .drawer.open { transform: translateX(0); }
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-    .close-btn {
-      border: none;
-      background: transparent;
-      font-size: 1.4rem;
-      color: #476289;
-      cursor: pointer;
-    }
-    .menu-section-title {
-      margin: 6px 4px 4px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #5d78a0;
-    }
-    .drawer-divider {
-      border: none;
-      border-top: 1.5px solid #d8e6fb;
-      margin: 6px 0;
-    }
-    .menu-item {
-      width: 100%;
-      text-align: left;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1.5px solid transparent;
-      background: transparent;
-      color: #13294b;
-      font-size: 0.98rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .menu-item:hover { background: #dbeafe; }
-    .menu-item.active { background: #2563eb; color: #fff; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 18px;
-    }
-    .card {
-      display: flex;
-      flex-direction: column;
+      max-width: 480px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 14px 36px rgba(84, 50, 18, 0.12);
       overflow: hidden;
-      border-radius: 16px;
-      background: #ffffff;
-      border: 2px solid #c7dcfa;
-      color: inherit;
-      text-decoration: none;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .card:hover { transform: translateY(-3px); border-color: #2563eb; }
-    .cover {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: linear-gradient(135deg, #2563eb, #60a5fa);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.6rem;
-      overflow: hidden;
-    }
-    .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .card-body {
-      padding: 16px 18px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-    .title { font-size: 1.15rem; font-weight: 700; }
-    .desc { margin: 0; font-size: 0.92rem; color: #476289; line-height: 1.5; }
-    .tag {
       align-self: flex-start;
-      margin-top: auto;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #dbeafe;
-      color: #1e40af;
-      font-size: 0.8rem;
-      font-weight: 600;
     }
-    .card.soon { opacity: 0.65; border-style: dashed; pointer-events: none; }
-    .panel-card {
-      max-width: 640px;
-      padding: 24px;
-      border-radius: 16px;
-      background: #fff;
-      border: 2px solid #c7dcfa;
-      line-height: 1.7;
+
+    header {
+      background: #fcebd0;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 10px;
     }
-    .panel-card h2 { margin: 0 0 10px; font-size: 1.35rem; }
-    .panel-card p { margin: 0 0 12px; color: #334e75; }
-    .primary-btn {
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: none;
-      background: #2563eb;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .secondary-btn {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1.5px solid #c7dcfa;
-      background: #f8fbff;
-      color: #13294b;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .danger-btn {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1.5px solid #fecaca;
-      background: #fef2f2;
-      color: #b91c1c;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .board-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .board-list {
-      margin: 0 0 16px;
-      padding-left: 0;
-      list-style: none;
-    }
-    .board-list li {
-      padding: 8px 4px;
-      border-bottom: 1px solid #e6effc;
+
+    .brand-row {
       display: flex;
       justify-content: space-between;
-      gap: 12px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .board-actions {
-      display: flex;
-      flex-wrap: wrap;
+
+    .brand { font-size: 18px; font-weight: 900; }
+
+    .auth-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #8f4700;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    nav a {
+      text-decoration: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff8eb;
+      color: var(--muted);
+    }
+
+    nav a.active {
+      background: #ffebc2;
+      border-color: #e6952c;
+      color: #6b3600;
+    }
+
+    main { padding: 16px; display: grid; gap: 12px; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 0 0 2px;
+    }
+
+    .game-card {
+      background: #fffaf0;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
       gap: 8px;
     }
-    .modal {
-      position: fixed;
-      inset: 0;
+
+    .game-card h2 {
+      margin: 0;
+      font-size: 18px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(19, 41, 75, 0.45);
-      z-index: 40;
+      gap: 6px;
     }
-    .modal[hidden] { display: none; }
-    .modal-box {
-      width: 100%;
-      max-width: 380px;
-      padding: 22px;
-      border-radius: 16px;
-      background: #fff;
-      border: 2px solid #c7dcfa;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .modal-box input {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1.5px solid #c7dcfa;
-      font-size: 0.95rem;
-    }
-    .auth-msg {
+
+    .game-card p {
       margin: 0;
-      font-size: 0.88rem;
-      color: #1d4ed8;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
     }
-    .auth-msg.err { color: #b91c1c; }
-    .empty { color: #476289; font-size: 0.98rem; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      background: #ffe9c2;
+      color: #7c4000;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+      box-shadow: 0 3px 0 var(--accent-dark);
+      text-decoration: none;
+      text-align: center;
+      display: block;
+    }
+
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-dark); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn.sub {
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 10px 16px 14px;
+      border-top: 1px dashed var(--border);
+    }
   </style>
 </head>
 <body>
-  <main>
+  <div class="app">
     <header>
-      <div>
-        <h1>我的小遊戲大廳</h1>
-        <p class="subtitle">訪客可直接遊玩，Google 登入破紀錄才會登上排行榜</p>
-        <div class="status-row">
-          <span class="current-label" id="current-label">目前分類：全部</span>
-        </div>
+      <div class="brand-row">
+        <div class="brand">🎮 遊戲大廳</div>
+        <div class="auth-pill" id="authPill">訪客模式</div>
       </div>
-      <div class="header-actions">
-        <button class="auth-pill" id="auth-open-btn">Google 登入</button>
-        <button class="menu-btn" id="menu-btn" aria-label="開啟選單">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-      </div>
+      <nav>
+        <a href="./index.html" class="active">遊戲大廳</a>
+        <a href="./leaderboard.html">排行榜</a>
+        <a href="./about.html">作者介紹</a>
+      </nav>
     </header>
 
-    <div class="search-wrap" id="search-wrap">
-      <input class="search-input" id="search-input" type="search" placeholder="搜尋遊戲名稱或簡介..." aria-label="搜尋遊戲">
-    </div>
+    <main>
+      <div class="section-title">精選遊戲</div>
 
-    <section class="grid" id="grid"></section>
-    <section class="panel-card" id="about-view" hidden></section>
-    <section class="panel-card" id="board-view" hidden></section>
-  </main>
+      <article class="game-card">
+        <h2>🥭 好吃芒果冰</h2>
+        <div class="tags">
+          <span class="tag">2D 攤位</span>
+          <span class="tag">5 單平均制</span>
+          <span class="tag">金幣獎勵</span>
+        </div>
+        <p>走進 2D 芒果冰店接待 5 位排隊客人，拍聽芒果熟度、劃井字閃果核、抓準模糊客單的配料比例，最後以 5 單總分 ÷ 5 結算！</p>
+        <div class="btn-row">
+          <a class="btn" href="./mango.html">開始遊玩</a>
+          <a class="btn sub" href="./leaderboard.html">看排行榜</a>
+        </div>
+      </article>
+    </main>
 
-  <div class="backdrop" id="backdrop"></div>
-  <aside class="drawer" id="drawer" aria-label="網站選單">
-    <div class="drawer-head">
-      <span>選單</span>
-      <button class="close-btn" id="close-btn" aria-label="關閉選單">×</button>
-    </div>
-    <button class="menu-item" id="about-btn">作者介紹</button>
-    <button class="menu-item" id="board-btn">遊戲排行榜</button>
-    <hr class="drawer-divider">
-    <div class="menu-section-title">遊戲分類</div>
-    <div id="cat-list"></div>
-  </aside>
-
-  <div class="modal" id="profile-modal" hidden>
-    <div class="modal-box">
-      <div class="drawer-head">
-        <span>玩家資料與改名</span>
-        <button class="close-btn" id="profile-close-btn" aria-label="關閉">×</button>
-      </div>
-      <p style="margin:0; font-size:0.9rem; color:#476289;">
-        預設使用你的 Google 名稱，也可以改成喜歡的排行榜暱稱。
-      </p>
-      <input id="nickname-input" type="text" maxlength="20" placeholder="輸入排行榜顯示名稱">
-      <p class="auth-msg" id="profile-msg"></p>
-      <button class="primary-btn" id="save-name-btn">儲存名稱</button>
-      <button class="secondary-btn" id="reset-google-name-btn">恢復成 Google 原名</button>
-      <button class="danger-btn" id="logout-btn">登出帳號</button>
-    </div>
+    <footer>點擊上方選單可前往獨立排行榜與作者介紹頁</footer>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      collection,
-      query,
-      orderBy,
-      limit,
-      getDocs,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBJ8lBPqpXWTbeZ1Wkq7Qdax9CWVDLnSP0",
@@ -393,388 +222,11 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
+    const authPill = document.getElementById("authPill");
 
-    const ADMIN_UIDS = [
-      "jXcJdSXQBLX6y4zVjxrUKLlGVcB3"
-    ];
-
-    function isAdmin(uid) {
-      return Boolean(uid) && ADMIN_UIDS.includes(uid);
-    }
-
-    function formatPlayerName(name, uid) {
-      const safeName = name || "玩家";
-      return isAdmin(uid) ? `★ ${safeName}` : safeName;
-    }
-
-    const author = {
-      name: "yyyyinggg",
-      bio: "這裡放我自己做的網頁版小遊戲，想到什麼點子就會做成能直接打開來玩的作品。"
-    };
-
-    const games = [
-            {
-        id: "mango",
-        cover: "",
-        icon: "🥭",
-        title: "好吃芒果冰",
-        desc: "聽聲音挑芒果、切井字、照客單加料，端出滿分芒果冰！",
-        category: "休閒",
-        url: "./mango.html"
-      },
-      {
-        id: "game-two",
-        cover: "",
-        icon: "🎮",
-        title: "第二款新遊戲",
-        desc: "做好上傳後，把 url 換成檔名就會開啟。",
-        category: "益智",
-        url: ""
-      },
-      {
-        id: "game-three",
-        cover: "",
-        icon: "✨",
-        title: "第三款新遊戲",
-        desc: "可以一直往下複製貼上，數量不限。",
-        category: "動作",
-        url: ""
-      }
-    ];
-
-    const categories = ["全部", ...new Set(games.map((g) => g.category))];
-    let view = "games";
-    let current = "全部";
-    let keyword = "";
-    let selectedBoardId = games[0].id;
-    let currentUser = null;
-    let currentNickname = "";
-
-    const gridEl = document.getElementById("grid");
-    const aboutViewEl = document.getElementById("about-view");
-    const boardViewEl = document.getElementById("board-view");
-    const aboutBtn = document.getElementById("about-btn");
-    const boardBtn = document.getElementById("board-btn");
-    const searchWrapEl = document.getElementById("search-wrap");
-    const searchInputEl = document.getElementById("search-input");
-    const catListEl = document.getElementById("cat-list");
-    const currentLabelEl = document.getElementById("current-label");
-    const drawerEl = document.getElementById("drawer");
-    const backdropEl = document.getElementById("backdrop");
-
-    const authOpenBtn = document.getElementById("auth-open-btn");
-    const profileModal = document.getElementById("profile-modal");
-    const nicknameInput = document.getElementById("nickname-input");
-    const profileMsg = document.getElementById("profile-msg");
-
-    function updateAuthButton() {
-      authOpenBtn.textContent = currentUser
-        ? `${formatPlayerName(currentNickname, currentUser.uid)}（改名 / 登出）`
-        : "Google 登入";
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (!user) {
-        currentNickname = "";
-        updateAuthButton();
-        return;
-      }
-
-      const googleName = user.displayName || "玩家";
-      try {
-        const userRef = doc(db, "users", user.uid);
-        const snap = await getDoc(userRef);
-        if (snap.exists() && snap.data().displayName) {
-          currentNickname = snap.data().displayName;
-        } else {
-          currentNickname = googleName;
-          await setDoc(userRef, {
-            displayName: googleName,
-            googleName,
-            updatedAt: serverTimestamp()
-          }, { merge: true });
-        }
-      } catch (err) {
-        currentNickname = googleName;
-      }
-      updateAuthButton();
+    onAuthStateChanged(auth, (user) => {
+      authPill.textContent = user ? ("已登入：" + (user.displayName || "玩家")) : "訪客模式";
     });
-
-    authOpenBtn.onclick = async () => {
-      if (!currentUser) {
-        try {
-          await signInWithPopup(auth, provider);
-        } catch (err) {
-          if (err.code !== "auth/popup-closed-by-user") {
-            alert("登入失敗：" + err.code + "\n請確認已在 Firebase 開啟 Google 登入，並加入已授權網域。");
-          }
-        }
-        return;
-      }
-      profileMsg.textContent = "";
-      profileMsg.classList.remove("err");
-      nicknameInput.value = currentNickname;
-      profileModal.hidden = false;
-    };
-
-    document.getElementById("profile-close-btn").onclick = () => {
-      profileModal.hidden = true;
-    };
-
-    document.getElementById("save-name-btn").onclick = async () => {
-      if (!currentUser) return;
-      const newName = nicknameInput.value.trim();
-      profileMsg.classList.remove("err");
-      if (!newName) {
-        profileMsg.textContent = "名稱不能空白。";
-        profileMsg.classList.add("err");
-        return;
-      }
-      try {
-        await setDoc(doc(db, "users", currentUser.uid), {
-          displayName: newName,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        currentNickname = newName;
-        updateAuthButton();
-        profileMsg.textContent = "已更新顯示名稱！";
-      } catch (err) {
-        profileMsg.textContent = "儲存失敗：" + err.code;
-        profileMsg.classList.add("err");
-      }
-    };
-
-    document.getElementById("reset-google-name-btn").onclick = () => {
-      if (!currentUser) return;
-      nicknameInput.value = currentUser.displayName || "玩家";
-      profileMsg.textContent = "已帶入 Google 原名，按「儲存名稱」就會套用。";
-      profileMsg.classList.remove("err");
-    };
-
-    document.getElementById("logout-btn").onclick = async () => {
-      await signOut(auth);
-      profileModal.hidden = true;
-    };
-
-    function setMenu(open) {
-      drawerEl.classList.toggle("open", open);
-      backdropEl.classList.toggle("open", open);
-    }
-
-    document.getElementById("menu-btn").onclick = () => setMenu(true);
-    document.getElementById("close-btn").onclick = () => setMenu(false);
-    backdropEl.onclick = () => setMenu(false);
-
-    aboutBtn.onclick = () => {
-      view = "about";
-      setMenu(false);
-      render();
-    };
-    boardBtn.onclick = () => {
-      view = "board";
-      setMenu(false);
-      render();
-    };
-    searchInputEl.oninput = (e) => {
-      keyword = e.target.value.trim().toLowerCase();
-      render();
-    };
-
-    async function renderLeaderboard() {
-      const readyGames = games.filter((g) => g.url);
-      boardViewEl.innerHTML = "";
-
-      const h = document.createElement("h2");
-      h.textContent = "遊戲排行榜（前 10 名）";
-
-      const tabs = document.createElement("div");
-      tabs.className = "board-tabs";
-      readyGames.forEach((g) => {
-        const b = document.createElement("button");
-        b.className = g.id === selectedBoardId ? "primary-btn" : "secondary-btn";
-        b.textContent = g.title;
-        b.onclick = () => {
-          selectedBoardId = g.id;
-          renderLeaderboard();
-        };
-        tabs.appendChild(b);
-      });
-
-      const status = document.createElement("p");
-      status.textContent = "讀取中...";
-
-      const ol = document.createElement("ol");
-      ol.className = "board-list";
-
-      const actions = document.createElement("div");
-      actions.className = "board-actions";
-
-      const refresh = document.createElement("button");
-      refresh.className = "secondary-btn";
-      refresh.textContent = "重新整理";
-      refresh.onclick = () => renderLeaderboard();
-
-      const back = document.createElement("button");
-      back.className = "primary-btn";
-      back.textContent = "回到遊戲列表";
-      back.onclick = () => {
-        view = "games";
-        render();
-      };
-
-      actions.append(refresh, back);
-      boardViewEl.append(h, tabs, status, ol, actions);
-
-      try {
-        const q = query(
-          collection(db, "leaderboards", selectedBoardId, "scores"),
-          orderBy("score", "desc"),
-          limit(50)
-        );
-        const snap = await getDocs(q);
-        if (snap.empty) {
-          status.textContent = "目前還沒有上榜紀錄，登入後玩一場就能搶頭香！";
-          return;
-        }
-
-        const bestByPlayer = new Map();
-        snap.docs.forEach((d) => {
-          const item = d.data();
-          const key = item.uid || item.name || d.id;
-          const prev = bestByPlayer.get(key);
-          if (!prev || (Number(item.score) || 0) > (Number(prev.score) || 0)) {
-            bestByPlayer.set(key, item);
-          }
-        });
-
-        const rows = [...bestByPlayer.values()]
-          .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
-          .slice(0, 10);
-
-        status.textContent = "";
-        rows.forEach((item, idx) => {
-          const li = document.createElement("li");
-          const left = document.createElement("span");
-          const right = document.createElement("strong");
-          left.textContent = `#${idx + 1} ${formatPlayerName(item.name, item.uid)}`;
-          right.textContent = `${item.score} 分`;
-          li.append(left, right);
-          ol.appendChild(li);
-        });
-      } catch (err) {
-        status.textContent = "尚未讀取到資料，請確認 Firestore 資料庫與規則已發布。";
-      }
-    }
-
-    function render() {
-      aboutBtn.classList.toggle("active", view === "about");
-      boardBtn.classList.toggle("active", view === "board");
-
-      catListEl.innerHTML = "";
-      categories.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.className = "menu-item" + (view === "games" && cat === current ? " active" : "");
-        btn.textContent = cat;
-        btn.onclick = () => {
-          view = "games";
-          current = cat;
-          setMenu(false);
-          render();
-        };
-        catListEl.appendChild(btn);
-      });
-
-      searchWrapEl.hidden = view !== "games";
-      gridEl.hidden = view !== "games";
-      aboutViewEl.hidden = view !== "about";
-      boardViewEl.hidden = view !== "board";
-
-      if (view === "about") {
-        currentLabelEl.textContent = "目前頁面：作者介紹";
-        aboutViewEl.innerHTML = "";
-        const h = document.createElement("h2");
-        h.textContent = `關於 ${author.name}`;
-        const p = document.createElement("p");
-        p.textContent = author.bio;
-        const back = document.createElement("button");
-        back.className = "primary-btn";
-        back.textContent = "回到遊戲列表";
-        back.onclick = () => {
-          view = "games";
-          render();
-        };
-        aboutViewEl.append(h, p, back);
-        return;
-      }
-
-      if (view === "board") {
-        currentLabelEl.textContent = "目前頁面：遊戲排行榜";
-        renderLeaderboard();
-        return;
-      }
-
-      currentLabelEl.textContent = "目前分類：" + current;
-      const filtered = games.filter((g) => {
-        const matchCat = current === "全部" || g.category === current;
-        const matchKey =
-          !keyword ||
-          g.title.toLowerCase().includes(keyword) ||
-          g.desc.toLowerCase().includes(keyword) ||
-          g.category.toLowerCase().includes(keyword);
-        return matchCat && matchKey;
-      });
-
-      gridEl.innerHTML = "";
-      if (!filtered.length) {
-        const p = document.createElement("p");
-        p.className = "empty";
-        p.textContent = `找不到符合「${keyword}」的遊戲。`;
-        gridEl.appendChild(p);
-        return;
-      }
-
-      filtered.forEach((g) => {
-        const isReady = Boolean(g.url);
-        const el = document.createElement(isReady ? "a" : "div");
-        el.className = "card" + (isReady ? "" : " soon");
-        if (isReady) el.href = g.url;
-
-        const cover = document.createElement("div");
-        cover.className = "cover";
-        if (g.cover) {
-          const img = document.createElement("img");
-          img.src = g.cover;
-          img.alt = `${g.title}封面`;
-          cover.appendChild(img);
-        } else {
-          cover.textContent = g.icon;
-        }
-
-        const body = document.createElement("div");
-        body.className = "card-body";
-
-        const title = document.createElement("span");
-        title.className = "title";
-        title.textContent = g.title;
-
-        const desc = document.createElement("p");
-        desc.className = "desc";
-        desc.textContent = g.desc;
-
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = isReady ? `${g.category} · 立即遊玩` : "製作中";
-
-        body.append(title, desc, tag);
-        el.append(cover, body);
-        gridEl.appendChild(el);
-      });
-    }
-
-    render();
   </script>
 </body>
 </html>
