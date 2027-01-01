@@ -237,6 +237,16 @@
     .app.cutting-mode .station-hint,
     .app.cutting-mode .controls { display: none; }
 
+    /* 只有走到右側【冰台】才出現淋醬與配料區 */
+    .toppings-zone {
+      display: none;
+      gap: 9px;
+    }
+
+    .app.at-toppings:not(.cutting-mode) .toppings-zone {
+      display: grid;
+    }
+
     .walk-bar {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -272,7 +282,6 @@
       margin: 2px 2px -2px;
     }
 
-    /* 放大後的淋醬按鍵（2欄） */
     .sauces-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -299,7 +308,6 @@
     .sauce-left { display: inline-flex; align-items: center; gap: 7px; }
     .sauce-dot { width: 18px; height: 18px; border-radius: 999px; border: 1.5px solid rgba(0,0,0,0.22); flex-shrink: 0; }
 
-    /* 放大後的配料大卡片（2欄） */
     .toppings {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -389,8 +397,8 @@
         <p>
           ・<strong>多種冰底</strong>：芒果雪花、草莓雪花、百香果剉冰、宇治抹茶、黑糖剉冰、仙草奶冰<br />
           ・<strong>挑果差異</strong>：<strong>草莓直接看顏色挑鮮紅的</strong>，芒果與百香果聽聲辨位<br />
-          ・<strong>放大按鍵</strong>：淋醬與配料卡片加大，手機更好點<br />
-          ・<strong>話語與便利貼分離</strong>：看對話＋條列重點備料不漏單！
+          ・<strong>順暢動線</strong>：中間【砧板】直接挑果、切果、給餐；右側【冰台】才出現淋醬與配料<br />
+          ・<strong>話語與便利貼分離</strong>：客人隨口說「一點／一些」，便利貼幫你列好重點！
         </p>
         <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">拉開鐵門開賣！</button>
       </div>
@@ -419,18 +427,20 @@
         <button class="walk-btn" id="btnWalkLeft" type="button">← 往左走</button>
         <button class="walk-btn" id="btnWalkRight" type="button">往右走 →</button>
       </div>
-      <div class="station-hint" id="stationHint">目前站位：櫃檯（可接單／給餐）</div>
+      <div class="station-hint" id="stationHint">目前站位：櫃檯（可切換訂單）</div>
 
       <div class="controls">
         <button class="btn confirm-pick" id="btnConfirmPick" type="button" disabled>先點一顆水果聽聽看</button>
 
-        <div class="panel-label">🫗 自選淋醬（冰台操作・點一下 +1 圈，滿 3 圈歸零）</div>
-        <div class="sauces-grid" id="saucesPanel"></div>
+        <div class="toppings-zone">
+          <div class="panel-label">🫗 自選淋醬（點一下 +1 圈，滿 3 圈歸零）</div>
+          <div class="sauces-grid" id="saucesPanel"></div>
 
-        <div class="panel-label">🍡 配料區（冰台操作・0～5 份）</div>
-        <div class="toppings" id="toppingsPanel"></div>
+          <div class="panel-label">🍡 配料區（0～5 份）</div>
+          <div class="toppings" id="toppingsPanel"></div>
+        </div>
 
-        <button class="btn finish" id="btnFinish" type="button">請先走到櫃檯給餐</button>
+        <button class="btn finish" id="btnFinish" type="button">請先走到中間【砧板】給餐</button>
       </div>
       <div class="toast" id="toast"></div>
     </section>
@@ -575,6 +585,19 @@
     function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
     function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
+    function sauceTalk(qty) {
+      if (qty === 1) return "稍微淋一點點就好";
+      if (qty === 2) return "正常淋一些";
+      return "幫我多淋一點";
+    }
+
+    function topTalk(qty) {
+      if (qty === 1) return "一點點";
+      if (qty === 2) return "一些";
+      if (qty === 3) return "正常量";
+      return "多加一點";
+    }
+
     function getFruitBasketFill(f) {
       const info = FRUITS[f.fruitKey];
       return f.fruitKey === "strawberry" ? info[f.quality] : info.skin;
@@ -599,7 +622,7 @@
       targetTops.push({ key: shuffledTops[1].key, name: shuffledTops[1].name, qty: randInt(1, 3) });
       const forbidTop = shuffledTops[2];
 
-      const speech = `「老闆～我要一碗${base.label}！${cubeGoal.talk}，淋 ${sauceQty} 圈${targetSauce.name}，配料想加 ${targetTops[0].name} ${targetTops[0].qty} 份跟 ${targetTops[1].name} ${targetTops[1].qty} 份，但${forbidTop.name}今天先不要喔！」`;
+      const speech = `「老闆～我要一碗${base.label}！${cubeGoal.talk}，${targetSauce.name}${sauceTalk(sauceQty)}，然後幫我加${topTalk(targetTops[0].qty)}${targetTops[0].name}、再搭${topTalk(targetTops[1].qty)}${targetTops[1].name}，${forbidTop.name}今天先不用喔！」`;
 
       const notes = [
         `冰底：${base.label}`,
@@ -676,7 +699,7 @@
     const state = {
       mode: "start",
       phase: "pick",
-      playerX: 64,
+      playerX: 195,
       walkDir: 0,
       coins: loadCoins(),
       roundCoins: 0,
@@ -786,15 +809,17 @@
 
     function syncUI() {
       const isCut = state.mode === "play" && state.phase === "cut";
-      elAppRoot.classList.toggle("cutting-mode", isCut);
-
       const st = getStation(state.playerX);
       const atCounter = st === "counter", atBoard = st === "board", atTop = st === "toppings";
+
+      elAppRoot.classList.toggle("cutting-mode", isCut);
+      elAppRoot.classList.toggle("at-toppings", atTop);
+
       const curFruit = getCurrentOrder().fruitKey;
       elStationHint.textContent = atCounter
-        ? "目前站位：櫃檯（可切換訂單／給餐）"
+        ? "目前站位：櫃檯（可切換訂單）"
         : (atBoard
-          ? (curFruit === "strawberry" ? "目前站位：砧板（草莓看顏色挑鮮紅的）" : "目前站位：砧板（拍聽挑果／滑 4 刀切果）")
+          ? (curFruit === "strawberry" ? "目前站位：砧板（草莓看顏色挑鮮紅的／可給餐）" : "目前站位：砧板（挑果／切果／可給餐）")
           : "目前站位：冰台（淋醬／放配料）");
 
       const canTop = atTop && state.cubes.length > 0;
@@ -833,9 +858,9 @@
 
       const done = getServedCount();
       elBtnFinish.disabled = submittingScore;
-      elBtnFinish.textContent = !atCounter
-        ? "請先走到左側【櫃檯】給餐"
-        : (done === ORDER_COUNT - 1 ? "在櫃檯送出最後一單看成績！" : `在櫃檯給餐（${done + 1}/${ORDER_COUNT}）`);
+      elBtnFinish.textContent = !atBoard
+        ? "請先走到中間【砧板】給餐"
+        : (done === ORDER_COUNT - 1 ? "送出最後一單看成績！" : `在砧板給餐（${done + 1}/${ORDER_COUNT}）`);
     }
 
     function updateHud() {
@@ -872,13 +897,16 @@
       elStart.classList.toggle("active", name === "start");
       elPlay.classList.toggle("active", name === "play");
       elResult.classList.toggle("active", name === "result");
-      if (name !== "play") elAppRoot.classList.remove("cutting-mode");
+      if (name !== "play") {
+        elAppRoot.classList.remove("cutting-mode");
+        elAppRoot.classList.remove("at-toppings");
+      }
     }
 
     function startGame() {
       submittingScore = false; state.roundCoins = 0;
       state.orders = Array.from({ length: ORDER_COUNT }, (_, i) => buildOrder(i));
-      state.activeOrderIdx = 0; state.playerX = 64;
+      state.activeOrderIdx = 0; state.playerX = 195;
       resetWorkbench(); renderQueueTabs(); renderOrderPanels(); updatePatienceUI(); updateHud();
       switchScreen("play"); playTone(520, 0.08);
     }
@@ -1102,7 +1130,7 @@
       wctx.strokeStyle = st === "counter" ? "#c0521a" : "#d6b07c"; wctx.lineWidth = st === "counter" ? 2.5 : 1.5;
       wctx.beginPath(); wctx.roundRect(6, 134, 106, 112, 10); wctx.fill(); wctx.stroke();
       wctx.fillStyle = "#6b3f1d"; wctx.font = "bold 10.5px sans-serif"; wctx.textAlign = "center";
-      wctx.fillText("櫃檯(接單/給餐)", 59, 151);
+      wctx.fillText("櫃檯(接單)", 59, 151);
 
       state.orders.forEach((ord, q) => {
         const qx = 19 + q * 20, qy = 212;
@@ -1114,9 +1142,9 @@
       wctx.fillStyle = st === "board" ? "#fce7c4" : "#f8ead3";
       wctx.strokeStyle = st === "board" ? "#c0521a" : "#d6b07c"; wctx.lineWidth = st === "board" ? 2.5 : 1.5;
       wctx.beginPath(); wctx.roundRect(118, 112, 154, 134, 10); wctx.fill(); wctx.stroke();
-      wctx.fillStyle = "#6b3f1d"; wctx.font = "bold 11px sans-serif";
+      wctx.fillStyle = "#6b3f1d"; wctx.font = "bold 10.5px sans-serif";
       wctx.fillText(
-        order.fruitKey === "strawberry" ? "砧板：看顏色挑草莓" : `砧板：挑${FRUITS[order.fruitKey].name}`,
+        order.fruitKey === "strawberry" ? "砧板(挑切草莓/給餐)" : `砧板(挑切${FRUITS[order.fruitKey].name}/給餐)`,
         195,
         130
       );
@@ -1152,7 +1180,7 @@
     async function serveOrder() {
       const order = getCurrentOrder();
       if (!order || order.served || submittingScore) return;
-      if (getStation(state.playerX) !== "counter") { showToast("給餐要走到左側【櫃檯】喔！"); return; }
+      if (getStation(state.playerX) !== "board") { showToast("給餐要走到中間【砧板】喔！"); return; }
       const sc = calculateScore();
       const reward = Math.round(sc * 0.6);
       order.served = true; order.score = sc; order.coinsEarned = reward;
