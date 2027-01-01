@@ -5,17 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>阿嬤ㄟ冰果室・每週排行榜</title>
   <style>
-    :root {
-  --bg: #fff4df;
-  --paper: #fffcf5;
-  --wood: #7c5c43;
-  --wood-dark: #3c2618;
-  --ink: #3c2618;
-  --muted: #7c5c43;
-  --accent: #eb8a1f;
-  --accent-dark: #b86109;
-  --border: #edd3ac;
-}
+       :root {
+      --bg: #eef4fb;
+      --paper: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #dbe7f5;
+      --tint: #f1f6fd;
+    }
 
     * { box-sizing: border-box; }
 
@@ -24,8 +23,8 @@
       min-height: 100dvh;
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
       background:
-        radial-gradient(circle at 18% 0%, #fff7e6 0%, transparent 48%),
-        radial-gradient(circle at 88% 12%, #ffe3b8 0%, transparent 42%),
+        radial-gradient(circle at 18% 0%, #f5f9ff 0%, transparent 48%),
+        radial-gradient(circle at 88% 12%, #dbeafe 0%, transparent 42%),
         var(--bg);
       color: var(--ink);
       display: flex;
@@ -40,38 +39,37 @@
       background: var(--paper);
       border: 2px solid var(--border);
       border-radius: 24px;
-      box-shadow: 0 16px 38px rgba(68, 39, 15, 0.16);
+      box-shadow: 0 16px 38px rgba(30, 58, 138, 0.12);
       overflow: hidden;
     }
 
     header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--border);
-  background: #fcebd0;
-  color: var(--ink);
-  gap: 8px;
-}
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 16px;
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      gap: 8px;
+    }
 
     .title { font-weight: 900; font-size: 16px; }
 
     .nav-group { display: flex; gap: 6px; }
 
     .nav-btn {
-  border: 1px solid var(--border);
-  background: #fff;
-  color: var(--ink);
-  border-radius: 999px;
-  padding: 4px 9px;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
 
-    .nav-btn:hover { background: rgba(255, 248, 235, 0.28); }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.28); }
 
     .content { padding: 14px; }
 
@@ -84,7 +82,7 @@
 
     .lb-tab {
       border: 1.5px solid var(--border);
-      background: #faf0df;
+      background: var(--tint);
       color: var(--muted);
       border-radius: 12px;
       padding: 9px 8px;
@@ -94,22 +92,22 @@
     }
 
     .lb-tab.active {
-      background: #ffe0a3;
-      border-color: var(--accent);
-      color: var(--wood-dark);
-      box-shadow: 0 2px 0 rgba(230, 126, 34, 0.35);
+      background: #dbeafe;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 0 rgba(37, 99, 235, 0.25);
     }
 
     .lb-meta {
       text-align: center;
-      background: #fff6e5;
+      background: var(--tint);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 8px 10px;
       margin-bottom: 12px;
       font-size: 12px;
       font-weight: 800;
-      color: var(--wood-dark);
+      color: #1e3a8a;
       line-height: 1.55;
     }
 
@@ -125,15 +123,15 @@
       justify-content: space-between;
       align-items: center;
       padding: 11px 14px;
-      border-bottom: 1px solid #f2e4ce;
+      border-bottom: 1px solid #e6eef8;
       font-size: 14px;
       gap: 10px;
     }
 
     .lb-row:last-child { border-bottom: none; }
-    .lb-row.top-1 { background: #fff7db; }
-    .lb-row.top-2 { background: #f8f9fb; }
-    .lb-row.top-3 { background: #fdf1e6; }
+    .lb-row.top-1 { background: #eff6ff; }
+    .lb-row.top-2 { background: #f8fafc; }
+    .lb-row.top-3 { background: #f0f9ff; }
 
     .rank-badge {
       display: inline-flex;
@@ -141,12 +139,12 @@
       justify-content: center;
       min-width: 30px;
       font-weight: 900;
-      color: var(--wood-dark);
+      color: var(--primary-dark);
       margin-right: 6px;
     }
 
     .player-name { font-weight: 800; color: var(--ink); word-break: break-all; }
-    .score-val { font-weight: 900; color: var(--accent-dark); white-space: nowrap; }
+    .score-val { font-weight: 900; color: var(--primary-dark); white-space: nowrap; }
 
     .empty, .error {
       text-align: center;
@@ -156,7 +154,7 @@
     }
 
     .empty { color: var(--muted); }
-    .error { color: #b83227; }
+    .error { color: #b91c1c; }
 
     .foot-note {
       margin-top: 10px;
