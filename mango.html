@@ -185,8 +185,8 @@
 
     .walk-bar {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
       margin-top: 7px;
     }
 
@@ -194,17 +194,16 @@
       border: 1.5px solid #dca354;
       background: #fff8ea;
       color: #3c2618;
-      border-radius: 9px;
-      padding: 6px 2px;
-      font-size: 11.5px;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .walk-btn.active {
+    .walk-btn:active {
       background: #ffebc2;
       border-color: #c85c24;
-      color: #6b3600;
     }
 
     .station-hint {
@@ -349,10 +348,11 @@
         <div class="auth-note" id="authStatusNote">身分確認中...</div>
         <p>
           一回合接待 <strong>5 位排隊客人</strong>，最後以「<strong>5 單總分 ÷ 5</strong>」計算平均成績！<br />
-          ・<strong>180 秒耐心條</strong>：目前接單正常倒數，排隊中的客人慢速扣<br />
-          ・<strong>站到櫃檯</strong>：接單切換客人、端冰給餐結算<br />
-          ・<strong>站到砧板</strong>：反覆拍聽芒果聲音 → 鎖定 → 滑井字切塊<br />
-          ・<strong>站到冰台</strong>：疊冰山、調配料（0～5 份）
+          ・<strong>300 秒耐心條</strong>：目前接單正常倒數，排隊中的客人慢速扣<br />
+          ・<strong>純走路移動</strong>：用左右按鈕或 A/D、←/→ 走動，不會瞬移<br />
+          ・<strong>櫃檯</strong>：切換訂單、端冰給餐<br />
+          ・<strong>砧板</strong>：拍聽芒果 → 鎖定 → 滑井字切塊<br />
+          ・<strong>冰台</strong>：疊冰山、調配料（0～5 份）
         </p>
         <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">走進 2D 店面開工！</button>
       </div>
@@ -362,7 +362,7 @@
       <div class="queue-tabs" id="queueTabs"></div>
       <div class="patience-meta">
         <span id="patienceLabel">客人耐心：100%</span>
-        <span id="patienceTime">剩餘 180s</span>
+        <span id="patienceTime">剩餘 300s</span>
       </div>
       <div class="patience-wrap">
         <div class="patience-bar" id="patienceBar"></div>
@@ -373,11 +373,8 @@
       <canvas id="worldCanvas" width="400" height="330"></canvas>
 
       <div class="walk-bar">
-        <button class="walk-btn" id="btnWalkLeft" type="button">← 左走</button>
-        <button class="walk-btn" id="btnGoCounter" type="button">櫃檯</button>
-        <button class="walk-btn" id="btnGoBoard" type="button">砧板</button>
-        <button class="walk-btn" id="btnGoToppings" type="button">冰台</button>
-        <button class="walk-btn" id="btnWalkRight" type="button">右走 →</button>
+        <button class="walk-btn" id="btnWalkLeft" type="button">← 往左走</button>
+        <button class="walk-btn" id="btnWalkRight" type="button">往右走 →</button>
       </div>
       <div class="station-hint" id="stationHint">目前站位：櫃檯（可接單／給餐）</div>
 
@@ -559,7 +556,7 @@
     var CORE_HIT_RADIUS = 16;
     var MAX_TOPPING = 5;
     var ORDER_COUNT = 5;
-    var ORDER_DURATION = 180;
+    var ORDER_DURATION = 300;
 
     function getStation(x) {
       if (x < 118) return "counter";
@@ -768,7 +765,7 @@
         (function (idx) {
           btn.addEventListener("click", function () {
             if (getStation(state.playerX) !== "counter") {
-              showToast("接單要走到左側【櫃檯】才能切換客人喔！");
+              showToast("接單要自己走到左側【櫃檯】才能切換客人喔！");
               return;
             }
             if (state.orders[idx].served) {
@@ -833,10 +830,6 @@
       var atCounter = st === "counter";
       var atBoard = st === "board";
       var atToppings = st === "toppings";
-
-      document.getElementById("btnGoCounter").classList.toggle("active", atCounter);
-      document.getElementById("btnGoBoard").classList.toggle("active", atBoard);
-      document.getElementById("btnGoToppings").classList.toggle("active", atToppings);
 
       if (atCounter) elStationHint.textContent = "目前站位：櫃檯（可接單／給餐）";
       else if (atBoard) elStationHint.textContent = "目前站位：砧板（可拍聽芒果／滑井字切塊）";
@@ -933,7 +926,7 @@
       elOrderCard.innerHTML = formatOrderHtml(getCurrentOrder());
       updatePatienceUI();
       updateHud();
-      showToast("先在【櫃檯】聽單，再去【砧板】切果、【冰台】放料！");
+      showToast("先在【櫃檯】聽單，再自己走到【砧板】切果、【冰台】放料！");
       switchScreen("play");
       playTone(500, 0.08);
     }
@@ -966,9 +959,9 @@
         state.cubes.push({ offsetX: Math.max(-36, Math.min(36, offsetX)), y: 274 - Math.min(row, 6) * 10, color: baseColor, size: 12 });
       }
       state.fruitsCut += 1;
-      if (quality === "ripe") { state.ripePicked += 1; showToast("切好了！完熟加分，去右側【冰台】放料吧"); playTone(790, 0.12); }
-      else if (quality === "unripe") { showToast("切好了！稍微生一點，去右側【冰台】放料吧"); playTone(430, 0.1); }
-      else { showToast("切好了！有點太熟了，去右側【冰台】放料吧"); playTone(300, 0.12, "sawtooth"); }
+      if (quality === "ripe") { state.ripePicked += 1; showToast("切好了！完熟加分，走到右側【冰台】放料吧"); playTone(790, 0.12); }
+      else if (quality === "unripe") { showToast("切好了！稍微生一點，走到右側【冰台】放料吧"); playTone(430, 0.1); }
+      else { showToast("切好了！有點太熟了，走到右側【冰台】放料吧"); playTone(300, 0.12, "sawtooth"); }
       updateHud(); generateBasket();
     }
 
@@ -994,7 +987,7 @@
       var pos = getCanvasPos(elWorldCanvas, e);
       var st = getStation(state.playerX);
 
-      // 點擊排隊客人（接單區）
+      // 點擊排隊客人（必須站在櫃檯）
       for (var q = 0; q < state.orders.length; q++) {
         var qx = 19 + q * 20, qy = 248;
         if (Math.hypot(pos.x - qx, pos.y - qy) <= 14) {
@@ -1014,7 +1007,7 @@
         }
       }
 
-      // 拍果＆切果（砧板區）
+      // 拍果＆切果（必須站在砧板）
       if (pos.x >= 118 && pos.x <= 276 && pos.y >= 150 && pos.y <= 305) {
         if (st !== "board") {
           showToast("切水果要走到中間【砧板】才能操作喔！");
@@ -1214,7 +1207,7 @@
       var order = getCurrentOrder();
       if (!order || order.served || submittingScore) return;
       if (getStation(state.playerX) !== "counter") {
-        showToast("給餐要走回左側【櫃檯】才能端給客人喔！");
+        showToast("給餐要自己走到左側【櫃檯】才能端給客人喔！");
         return;
       }
 
@@ -1328,9 +1321,6 @@
 
     document.getElementById("btnWalkLeft").addEventListener("pointerdown", function () { state.walkDir = -1; });
     document.getElementById("btnWalkRight").addEventListener("pointerdown", function () { state.walkDir = 1; });
-    document.getElementById("btnGoCounter").addEventListener("click", function () { state.playerX = 64; syncStationAndButtons(); });
-    document.getElementById("btnGoBoard").addEventListener("click", function () { state.playerX = 195; syncStationAndButtons(); });
-    document.getElementById("btnGoToppings").addEventListener("click", function () { state.playerX = 335; syncStationAndButtons(); });
     window.addEventListener("pointerup", function () { state.walkDir = 0; });
 
     window.addEventListener("keydown", function (e) {
