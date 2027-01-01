@@ -458,6 +458,15 @@
     let currentUser = null;
     let submittingScore = false;
 
+    function getWeekKey(date = new Date()) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+    }
+
     async function resolvePlayerName(user) {
       let playerName = user.displayName || "玩家";
       try {
@@ -488,7 +497,8 @@
 
       const playerName = await resolvePlayerName(user);
       const nextScore = Number(score) || 0;
-      const scoreRef = doc(db, "leaderboards", "mango", "scores", user.uid);
+      const weekKey = getWeekKey();
+      const scoreRef = doc(db, "leaderboards", "mango", "weeks", weekKey, "scores", user.uid);
 
       let bestScore = null;
       try {
@@ -500,6 +510,7 @@
         await setDoc(scoreRef, {
           uid: user.uid,
           name: playerName,
+          weekKey,
           updatedAt: serverTimestamp()
         }, { merge: true });
         return { status: "saved", name: playerName, isNewBest: false, readFallback: true };
@@ -510,6 +521,7 @@
           uid: user.uid,
           name: playerName,
           score: nextScore,
+          weekKey,
           updatedAt: serverTimestamp()
         }, { merge: true });
         return { status: "saved", name: playerName, isNewBest: true };
@@ -518,6 +530,7 @@
       await setDoc(scoreRef, {
         uid: user.uid,
         name: playerName,
+        weekKey,
         updatedAt: serverTimestamp()
       }, { merge: true });
       return { status: "saved", name: playerName, isNewBest: false };
@@ -933,9 +946,8 @@
       if (state.mode !== "play") return;
       var pos = getCanvasPos(elWorldCanvas, e);
 
-      // 點擊排隊客人切換訂單
       for (var q = 0; q < state.orders.length; q++) {
-        var qx = 22 + q * 20, qy = 248;
+        var qx = 19 + q * 20, qy = 248;
         if (Math.hypot(pos.x - qx, pos.y - qy) <= 14) {
           if (state.orders[q].served) {
             showToast("第 " + (q + 1) + " 單已經出餐囉");
@@ -1053,7 +1065,6 @@
       wctx.strokeStyle = "#cfa876"; wctx.lineWidth = 2;
       wctx.beginPath(); wctx.moveTo(0, 292); wctx.lineTo(400, 292); wctx.stroke();
 
-      // 左側：5 位排隊客人
       wctx.fillStyle = "#fffaf0"; wctx.strokeStyle = "#dca354"; wctx.lineWidth = 1.5;
       wctx.fillRect(6, 178, 106, 114); wctx.strokeRect(6, 178, 106, 114);
       wctx.fillStyle = "#7c5c43"; wctx.font = "bold 10.5px sans-serif";
@@ -1074,7 +1085,6 @@
         wctx.fillRect(qx - 8, qy - 38, 16 * (ord.served ? 1 : ratio), 3.5);
       }
 
-      // 中間：挑果／切果砧板區
       wctx.fillStyle = "#f9edd7"; wctx.strokeStyle = "#dca354"; wctx.lineWidth = 1.5;
       wctx.fillRect(118, 152, 154, 140); wctx.strokeRect(118, 152, 154, 140);
 
@@ -1118,14 +1128,12 @@
         }
       }
 
-      // 右側：冰山出餐台
       wctx.fillStyle = "#fffaf0"; wctx.strokeStyle = "#dca354"; wctx.lineWidth = 1.5;
       wctx.fillRect(278, 152, 114, 140); wctx.strokeRect(278, 152, 114, 140);
       wctx.fillStyle = "#6c431f"; wctx.font = "bold 11px sans-serif";
       wctx.fillText(state.cubes.length + " 塊(" + order.minCubes + "~" + order.maxCubes + ")", 335, 170);
       drawMangoMountain(wctx, 335, 266, state.cubes, state.toppings, 0.92);
 
-      // 老闆小人
       wctx.save(); wctx.translate(state.playerX, 306);
       wctx.fillStyle = "#2563eb"; wctx.beginPath(); wctx.arc(0, -24, 9, 0, Math.PI * 2); wctx.fill();
       wctx.fillStyle = "#13294b"; wctx.fillRect(-7, -15, 14, 14);
@@ -1148,7 +1156,6 @@
 
       playTone(720, 0.12);
 
-      // 還有沒完成的單 → 切到下一位客人
       var nextIdx = -1;
       for (var i = 0; i < state.orders.length; i++) {
         if (!state.orders[i].served) { nextIdx = i; break; }
@@ -1164,7 +1171,6 @@
         return;
       }
 
-      // 5 單全部完成 → 算總分 / 5 並結算
       submittingScore = true;
       elBtnFinish.disabled = true;
 
@@ -1204,7 +1210,7 @@
       try {
         const res = await submitLeaderboardScore(avgScore);
         if (res.status === "saved") {
-          elResultDesc.textContent = baseDesc + (res.isNewBest ? "・已更新個人最高分（" + res.name + "）" : "・已同步暱稱，保留更高紀錄（" + res.name + "）");
+          elResultDesc.textContent = baseDesc + (res.isNewBest ? "・已更新本週個人最高分（" + res.name + "）" : "・已同步暱稱，保留本週更高紀錄（" + res.name + "）");
         } else {
           elResultDesc.textContent = baseDesc + "・訪客模式未登錄排行榜";
         }
