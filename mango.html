@@ -107,18 +107,57 @@
       border: 1.5px dashed #dca354;
       border-radius: 12px;
       padding: 9px 11px;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
       font-size: 12.5px;
       line-height: 1.65;
     }
 
     .order-card strong { color: #8f4700; }
 
+    .stall-wrap {
+      margin-bottom: 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #fff7e6;
+      overflow: hidden;
+    }
+
+    #stallCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+
+    .walk-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      background: #fcebd0;
+      border-top: 1px solid var(--border);
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #6b3600;
+    }
+
+    .walk-btn {
+      border: 1px solid #dca354;
+      background: #fff;
+      color: #3c2618;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .steps {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
     }
 
     .step {
@@ -144,7 +183,7 @@
       color: #1f5e3b;
     }
 
-    canvas {
+    #gameCanvas {
       display: block;
       width: 100%;
       height: auto;
@@ -291,17 +330,27 @@
         <h1>好吃芒果冰</h1>
         <div class="auth-note" id="authStatusNote">身分確認中...</div>
         <p>
-          每個客人講話都不一樣，有時候還會模糊帶過！<br />
-          1. <strong>先拍拍看挑芒果</strong>：三顆都能反覆聽聲音比較，按綠鈕才鎖定<br />
-          2. <strong>劃井字切芒果</strong>：閃開果核，疊出客人大概想要的份量<br />
-          3. <strong>聽懂客單再加料</strong>：每種料最多 <strong>5 份</strong>，抓準「一點、一些、多一點、不要」的節奏！
+          走進 2D 芒果冰攤位，聽客人用「一點、一些」講心願！<br />
+          1. <strong>挑芒果</strong>：三顆都能反覆拍聽聲音，按綠鈕才鎖定<br />
+          2. <strong>切芒果</strong>：滑井字閃開果核，疊出差不多夠吃的冰山<br />
+          3. <strong>照單加料</strong>：每種料最多 <strong>5 份</strong>，用 ← → 或點攤位走動切換
         </p>
-        <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">接單開攤！</button>
+        <button class="btn" id="btnStart" type="button" style="width:100%; padding:14px; font-size:16px;">走進攤位開工！</button>
       </div>
     </section>
 
     <section class="screen" id="screenPlay">
       <div class="order-card" id="orderCard"></div>
+
+      <div class="stall-wrap">
+        <canvas id="stallCanvas" width="400" height="86"></canvas>
+        <div class="walk-bar">
+          <button class="walk-btn" id="btnWalkLeft" type="button">← 往左走</button>
+          <span id="stallLabel">站位：水果籃（挑/切）</span>
+          <button class="walk-btn" id="btnWalkRight" type="button">往右走 →</button>
+        </div>
+      </div>
+
       <div class="steps">
         <div class="step now" id="stepPick">1. 挑芒果</div>
         <div class="step" id="stepCut">2. 切芒果</div>
@@ -498,10 +547,10 @@
       ];
 
       var cubeRanges = [
-        { min: 9, max: 12, text: "芒果切個差不多 10 塊左右" },
-        { min: 10, max: 13, text: "芒果可能可以 10 幾塊" },
-        { min: 11, max: 14, text: "芒果幫我多切一點點（11～14 塊）" },
-        { min: 8, max: 11, text: "芒果不用太多，10 塊上下就好" }
+        { min: 9, max: 12, text: "芒果切個差不多夠吃就好" },
+        { min: 10, max: 13, text: "芒果可能可以多一點" },
+        { min: 11, max: 14, text: "芒果幫我堆高一點" },
+        { min: 8, max: 11, text: "芒果不用太多，一點點就好" }
       ];
       var chosenCubes = pickOne(cubeRanges);
 
@@ -512,15 +561,15 @@
         },
         {
           min: 0, max: 2, forbid: false,
-          phrases: ["加一點點就好", "可能可以放一點", "看你順手點綴一點", "稍微加個 1 份上下"]
+          phrases: ["加一點點就好", "可能可以放一點", "看你順手點綴一點", "稍微加一點"]
         },
         {
-          min: 1, max: 3, forbid: false,
-          phrases: ["加一些應該不錯", "差不多放一些", "可以來個 2 份左右", "適中就好不用太多"]
+          min: 2, max: 4, forbid: false,
+          phrases: ["加一些應該不錯", "差不多放一些", "可以來一些", "稍微多一點"]
         },
         {
           min: 3, max: 5, forbid: false,
-          phrases: ["幫我多加一點", "想吃過癮一點多給些", "加好加滿大概 3 到 5 份", "多放一些沒關係"]
+          phrases: ["幫我多加一些", "想吃過癮一點多給些", "加好加滿一些", "多放一點沒關係"]
         }
       ];
 
@@ -532,7 +581,7 @@
         var key = TOPPING_KEYS[i];
         var spec = pickOne(specs);
         rules[key] = spec;
-        if (!spec.forbid && spec.max >= 2) activeCount += 1;
+        if (!spec.forbid && spec.max >= 3) activeCount += 1;
         clauses.push(TOPPING_NAMES[key] + pickOne(spec.phrases));
       }
 
@@ -599,12 +648,15 @@
     var elStepCut = document.getElementById("stepCut");
     var elStepStack = document.getElementById("stepStack");
     var elToast = document.getElementById("toast");
+    var elStallCanvas = document.getElementById("stallCanvas");
+    var elStallLabel = document.getElementById("stallLabel");
     var elCanvas = document.getElementById("gameCanvas");
     var elResultCanvas = document.getElementById("resultCanvas");
     var elResultTitle = document.getElementById("resultTitle");
     var elResultScore = document.getElementById("resultScore");
     var elResultDesc = document.getElementById("resultDesc");
 
+    var sctx = elStallCanvas.getContext("2d");
     var ctx = elCanvas.getContext("2d");
     var rctx = elResultCanvas.getContext("2d");
 
@@ -683,6 +735,9 @@
     var state = {
       mode: "start",
       phase: "pick",
+      station: "fruit", // "order" | "fruit" | "toppings"
+      playerX: 200,
+      walkDir: 0,
       fruitsCut: 0,
       ripePicked: 0,
       coreHits: 0,
@@ -741,6 +796,20 @@
       elStart.classList.toggle("active", name === "start");
       elPlay.classList.toggle("active", name === "play");
       elResult.classList.toggle("active", name === "result");
+    }
+
+    function setStation(name) {
+      state.station = name;
+      if (name === "order") {
+        state.playerX = 72;
+        elStallLabel.textContent = "站位：點餐櫃檯（聽客單）";
+      } else if (name === "fruit") {
+        state.playerX = 200;
+        elStallLabel.textContent = "站位：水果籃／砧板";
+      } else {
+        state.playerX = 328;
+        elStallLabel.textContent = "站位：配料台（0～5 份）";
+      }
     }
 
     function syncToppingUI() {
@@ -820,6 +889,7 @@
       state.toppings = { milk: 0, scoop: 0, green: 0, nata: 0 };
       state.currentOrder = generateFuzzyOrder();
       elOrderCard.innerHTML = formatOrderHtml(state.currentOrder);
+      setStation("fruit");
       generateBasket();
       updateHud();
       showToast("先聽完再鎖定，看清楚客人想加一點還是不要喔！");
@@ -827,11 +897,11 @@
       playTone(500, 0.08);
     }
 
-    function getCanvasPos(e) {
-      var rect = elCanvas.getBoundingClientRect();
+    function getCanvasPos(canvas, e) {
+      var rect = canvas.getBoundingClientRect();
       return {
-        x: ((e.clientX - rect.left) / rect.width) * elCanvas.width,
-        y: ((e.clientY - rect.top) / rect.height) * elCanvas.height
+        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * canvas.height
       };
     }
 
@@ -900,6 +970,7 @@
         showToast("先切完至少一顆芒果再加料喔！");
         return;
       }
+      setStation("toppings");
       var next = Math.max(0, Math.min(MAX_TOPPING, state.toppings[key] + delta));
       if (next === state.toppings[key]) return;
       state.toppings[key] = next;
@@ -908,9 +979,21 @@
       updateHud();
     }
 
+    elStallCanvas.addEventListener("click", function (e) {
+      var pos = getCanvasPos(elStallCanvas, e);
+      if (pos.x < 135) {
+        setStation("order");
+        showToast("客人在這裡等：" + state.currentOrder.title);
+      } else if (pos.x < 268) {
+        setStation("fruit");
+      } else {
+        setStation("toppings");
+      }
+    });
+
     elCanvas.addEventListener("pointerdown", function (e) {
       if (state.mode !== "play") return;
-      var pos = getCanvasPos(e);
+      var pos = getCanvasPos(elCanvas, e);
       if (state.phase === "pick") {
         handlePickTap(pos);
       } else if (state.phase === "cut" && pos.x < 228) {
@@ -921,7 +1004,7 @@
 
     elCanvas.addEventListener("pointermove", function (e) {
       if (state.mode !== "play" || state.phase !== "cut" || !state.drawing) return;
-      var pos = getCanvasPos(e);
+      var pos = getCanvasPos(elCanvas, e);
       if (pos.x < 228) {
         state.currentStroke.push(pos);
         var dx = pos.x - 124;
@@ -947,6 +1030,48 @@
       }
       state.currentStroke = [];
     });
+
+    function renderStall2D() {
+      sctx.clearRect(0, 0, elStallCanvas.width, elStallCanvas.height);
+      sctx.fillStyle = "#fff5e0";
+      sctx.fillRect(0, 0, 400, 86);
+
+      // 攤位地板
+      sctx.fillStyle = "#edd3ac";
+      sctx.fillRect(0, 62, 400, 24);
+
+      var zones = [
+        { id: "order", x: 14, w: 118, label: "客人櫃檯" },
+        { id: "fruit", x: 141, w: 118, label: "水果砧板" },
+        { id: "toppings", x: 268, w: 118, label: "配料台" }
+      ];
+      for (var i = 0; i < zones.length; i++) {
+        var z = zones[i];
+        var active = state.station === z.id;
+        sctx.fillStyle = active ? "#ffe3b3" : "#fffcf5";
+        sctx.strokeStyle = active ? "#c85c24" : "#d9b98c";
+        sctx.lineWidth = active ? 2.5 : 1.5;
+        sctx.fillRect(z.x, 10, z.w, 46);
+        sctx.strokeRect(z.x, 10, z.w, 46);
+
+        sctx.fillStyle = "#3c2618";
+        sctx.font = "bold 11.5px sans-serif";
+        sctx.textAlign = "center";
+        sctx.fillText(z.label, z.x + z.w / 2, 37);
+      }
+
+      // 2D 老闆小人
+      sctx.save();
+      sctx.translate(state.playerX, 62);
+      sctx.fillStyle = "#2563eb";
+      sctx.beginPath();
+      sctx.arc(0, -18, 9, 0, Math.PI * 2);
+      sctx.fill();
+      sctx.fillStyle = "#13294b";
+      sctx.fillRect(-7, -9, 14, 13);
+      sctx.restore();
+      sctx.textAlign = "left";
+    }
 
     function drawMangoMountain(c, cx, baseY, cubesList, tops, scale) {
       var s = scale || 1;
@@ -1220,6 +1345,19 @@
       var dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
       if (state.mode === "play") {
+        if (state.walkDir !== 0) {
+          state.playerX = Math.max(48, Math.min(352, state.playerX + state.walkDir * 220 * dt));
+          if (state.playerX < 135) {
+            state.station = "order";
+            elStallLabel.textContent = "站位：點餐櫃檯（聽客單）";
+          } else if (state.playerX < 268) {
+            state.station = "fruit";
+            elStallLabel.textContent = "站位：水果籃／砧板";
+          } else {
+            state.station = "toppings";
+            elStallLabel.textContent = "站位：配料台（0～5 份）";
+          }
+        }
         for (var i = 0; i < state.basket.length; i++) {
           if (state.basket[i].pulse > 0) state.basket[i].pulse = Math.max(0, state.basket[i].pulse - dt * 3.2);
         }
@@ -1228,6 +1366,7 @@
           if (state.toastTimer <= 0) elToast.textContent = "";
         }
         updateHud();
+        renderStall2D();
         renderGame();
       }
       requestAnimationFrame(loop);
@@ -1237,6 +1376,21 @@
     elBtnRestart.addEventListener("click", startGame);
     elBtnConfirmPick.addEventListener("click", confirmPickAndCut);
     elBtnFinish.addEventListener("click", finishGame);
+
+    document.getElementById("btnWalkLeft").addEventListener("pointerdown", function () { state.walkDir = -1; });
+    document.getElementById("btnWalkRight").addEventListener("pointerdown", function () { state.walkDir = 1; });
+    window.addEventListener("pointerup", function () { state.walkDir = 0; });
+
+    window.addEventListener("keydown", function (e) {
+      if (state.mode !== "play") return;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.walkDir = -1;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.walkDir = 1;
+    });
+    window.addEventListener("keyup", function (e) {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        state.walkDir = 0;
+      }
+    });
 
     document.getElementById("milkMinus").addEventListener("click", function () { adjustTopping("milk", -1); });
     document.getElementById("milkPlus").addEventListener("click", function () { adjustTopping("milk", 1); });
