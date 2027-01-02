@@ -96,7 +96,7 @@
 
   <div class="panel">
     <div class="hint">
-      <span>拖曳配料可移動＆推擠｜拖曳空白處轉視角</span>
+      <span id="modeHint">拖曳配料可移動＆推擠｜拖曳空白處轉視角</span>
       <button type="button" id="btnRandom">🎲 隨機來一碗</button>
     </div>
 
@@ -109,7 +109,8 @@
     </div>
 
     <div class="row" id="sauceRow">
-      <span class="label">淋醬</span>
+      <span class="label">擠醬</span>
+      <button type="button" class="sauce-btn active" data-sauce="none">✋ 不擠</button>
       <button type="button" class="sauce-btn" data-sauce="condensed">煉乳</button>
       <button type="button" class="sauce-btn" data-sauce="strawberry">草莓醬</button>
       <button type="button" class="sauce-btn" data-sauce="brown_sugar">黑糖漿</button>
@@ -150,10 +151,8 @@
 
     const DOME_RADIUS = 1.28;
     const DOME_CENTER_Y = 0.78;
-    const MAX_SAUCE_RINGS = 3;
 
     const scene = new THREE.Scene();
-
     const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(innerWidth, innerHeight);
@@ -215,8 +214,11 @@
     const toppingsGroup = new THREE.Group();
     dishGroup.add(toppingsGroup);
 
-    const sauceRings = {};
-    const items = []; // { mesh, shadow, x, z, radius, halfHeight, sink, vy, squish, squishStrength, settled }
+    const items = [];
+    let currentSauce = "none";
+    let pouring = false;
+    let lastPourPos = null;
+    const modeHint = document.getElementById("modeHint");
 
     function domeSurfaceY(r) {
       const safeR = Math.min(r, DOME_RADIUS * 0.96);
@@ -248,9 +250,15 @@
       return shadow;
     }
 
-    function registerItem(mesh, p, { radius = 0.16, halfHeight = 0.1, sink = 0.04, shadowRadius = 0.18, squishStrength = 0.28 }) {
+    function registerItem(mesh, p, {
+      radius = 0.16,
+      halfHeight = 0.1,
+      sink = 0.04,
+      shadowRadius = 0.18,
+      squishStrength = 0.28,
+      maxR = DOME_RADIUS * 0.88
+    }) {
       const shadow = addContactShadow(p.x, p.surfaceY, p.z, shadowRadius);
-      mesh.userData.itemRef = null;
       mesh.traverse((child) => { child.userData.rootMesh = mesh; });
       mesh.position.set(p.x, p.targetY + 0.65, p.z);
       toppingsGroup.add(mesh);
@@ -266,128 +274,88 @@
         vy: 0,
         squish: 0,
         squishStrength,
-        settled: false
+        settled: false,
+        maxR
       };
       mesh.userData.itemRef = item;
       items.push(item);
     }
 
-    function createSpiralRingGeometry(ringIndex, colorHex) {
-      const pts = [];
-      const segments = 56;
-      const startAngle = ringIndex * 1.15;
-      const baseHeight = DOME_CENTER_Y + 0.88 - ringIndex * 0.22;
+    // 自訂擠醬：在冰碗表面滴下小圓點並連成醬線
+    function addSauceDot(localPt, colorHex) {
+      if (saucesGroup.children.length > 650) return;
+      const normal = new THREE.Vector3(localPt.x, localPt.y - DOME_CENTER_Y, localPt.z).normalize();
+      const pos = normal.clone().multiplyScalar(DOME_RADIUS + 0.022).add(new THREE.Vector3(0, DOME_CENTER_Y, 0));
 
-      for (let i = 0; i <= segments; i++) {
-        const t = i / segments;
-        const angle = startAngle + t * Math.PI * 2;
-        const y = baseHeight - t * 0.14;
-        const dy = Math.max(0, y - DOME_CENTER_Y);
-        const r = Math.min(
-          DOME_RADIUS * 0.98,
-          Math.sqrt(Math.max(0.08, DOME_RADIUS * DOME_RADIUS - dy * dy)) + 0.035
-        );
-        pts.push(new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r));
-      }
+      if (lastPourPos && pos.distanceTo(lastPourPos) < 0.04) return;
+      lastPourPos = pos.clone();
 
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const geo = new THREE.TubeGeometry(curve, 64, 0.042, 10, false);
-      const totalIndices = geo.index ? geo.index.count : geo.attributes.position.count;
-      geo.setDrawRange(0, 0);
-
-      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.22, metalness: 0.04 });
-      const mesh = new THREE.Mesh(geo, mat);
-      saucesGroup.add(mesh);
-      return { mesh, geo, totalIndices, progress: 0 };
-    }
-
-    function addSauceRing(key) {
-      if (!sauceRings[key]) sauceRings[key] = { count: 0, anims: [] };
-      const entry = sauceRings[key];
-      if (entry.count >= MAX_SAUCE_RINGS) {
-        entry.anims.forEach((a) => { saucesGroup.remove(a.mesh); a.geo.dispose(); });
-        entry.anims = [];
-        entry.count = 0;
-        syncSauceButtons();
-        return;
-      }
-      entry.anims.push(createSpiralRingGeometry(entry.count, SAUCES[key]));
-      entry.count += 1;
-      syncSauceButtons();
-    }
-
-    function syncSauceButtons() {
-      document.querySelectorAll("#sauceRow button").forEach((btn) => {
-        const key = btn.dataset.sauce;
-        const cnt = sauceRings[key]?.count || 0;
-        const labelMap = {
-          condensed: "煉乳", strawberry: "草莓醬", brown_sugar: "黑糖漿", mango: "芒果醬", matcha: "抹茶醬"
-        };
-        btn.classList.toggle("active", cnt > 0);
-        btn.textContent = cnt > 0 ? `${labelMap[key]} ×${cnt}` : labelMap[key];
-      });
+      const drop = new THREE.Mesh(
+        new THREE.SphereGeometry(0.052, 10, 10),
+        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.22, metalness: 0.04 })
+      );
+      drop.position.copy(pos);
+      drop.scale.set(1, 0.72, 1);
+      drop.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+      saucesGroup.add(drop);
     }
 
     function addCube() {
       if (items.length > 75) return;
-      const p = getDomePoint(0.92, 0.2, 0.11, 0.05);
+      const p = getDomePoint(0.86, 0.18, 0.11, 0.05);
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshStandardMaterial({ color: 0xffa41b, roughness: 0.36 }));
-      m.rotation.set(0.25, Math.random() * Math.PI, 0.2);
-      registerItem(m, p, { radius: 0.17, halfHeight: 0.11, sink: 0.05, shadowRadius: 0.17, squishStrength: 0.24 });
+      registerItem(m, p, { radius: 0.17, halfHeight: 0.11, sink: 0.06, shadowRadius: 0.17, squishStrength: 0.24, maxR: DOME_RADIUS * 0.82 });
     }
 
     function addPearl() {
       if (items.length > 75) return;
       for (let i = 0; i < 3; i++) {
-        const p = getDomePoint(1.16, 0.72, 0.095, 0.045);
+        const p = getDomePoint(1.12, 0.65, 0.095, 0.045);
         const m = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 16), new THREE.MeshStandardMaterial({ color: 0x241611, roughness: 0.22 }));
-        registerItem(m, p, { radius: 0.115, halfHeight: 0.095, sink: 0.045, shadowRadius: 0.11, squishStrength: 0.18 });
+        registerItem(m, p, { radius: 0.115, halfHeight: 0.095, sink: 0.05, shadowRadius: 0.11, squishStrength: 0.18, maxR: DOME_RADIUS * 0.9 });
       }
     }
 
     function addTangyuan() {
       if (items.length > 75) return;
       for (let i = 0; i < 2; i++) {
-        const p = getDomePoint(1.02, 0.42, 0.11, 0.045);
+        const p = getDomePoint(0.98, 0.4, 0.11, 0.05);
         const color = Math.random() > 0.5 ? 0xfff5f7 : 0xffb3c6;
         const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), new THREE.MeshStandardMaterial({ color, roughness: 0.4 }));
-        registerItem(m, p, { radius: 0.135, halfHeight: 0.11, sink: 0.045, shadowRadius: 0.13, squishStrength: 0.26 });
+        registerItem(m, p, { radius: 0.135, halfHeight: 0.11, sink: 0.05, shadowRadius: 0.13, squishStrength: 0.26, maxR: DOME_RADIUS * 0.86 });
       }
     }
 
     function addNata() {
       if (items.length > 75) return;
-      const p = getDomePoint(1.02, 0.42, 0.07, 0.03);
+      const p = getDomePoint(0.95, 0.35, 0.07, 0.035);
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.14, 0.17), new THREE.MeshStandardMaterial({ color: 0xf4fcff, roughness: 0.22, transparent: true, opacity: 0.9 }));
-      m.rotation.y = Math.random() * Math.PI;
-      registerItem(m, p, { radius: 0.145, halfHeight: 0.07, sink: 0.03, shadowRadius: 0.14, squishStrength: 0.18 });
+      registerItem(m, p, { radius: 0.145, halfHeight: 0.07, sink: 0.04, shadowRadius: 0.14, squishStrength: 0.18, maxR: DOME_RADIUS * 0.82 });
     }
 
     function addGreen() {
       if (items.length > 75) return;
-      const p = getDomePoint(0.98, 0.35, 0.04, 0.02);
+      const p = getDomePoint(0.92, 0.3, 0.04, 0.025);
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.16), new THREE.MeshStandardMaterial({ color: 0x99d95e, roughness: 0.42 }));
-      m.rotation.set(0.18, Math.random() * Math.PI, 0.14);
-      registerItem(m, p, { radius: 0.16, halfHeight: 0.04, sink: 0.02, shadowRadius: 0.16, squishStrength: 0.16 });
+      registerItem(m, p, { radius: 0.16, halfHeight: 0.04, sink: 0.03, shadowRadius: 0.16, squishStrength: 0.16, maxR: DOME_RADIUS * 0.8 });
     }
 
     function addScoop() {
       if (items.length > 75) return;
-      const p = getDomePoint(0.36, 0.0, 0.24, 0.09);
+      const p = getDomePoint(0.36, 0.0, 0.24, 0.11);
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.55 }));
-      registerItem(m, p, { radius: 0.28, halfHeight: 0.24, sink: 0.09, shadowRadius: 0.26, squishStrength: 0.32 });
+      registerItem(m, p, { radius: 0.28, halfHeight: 0.24, sink: 0.11, shadowRadius: 0.26, squishStrength: 0.32, maxR: DOME_RADIUS * 0.65 });
     }
 
     function addPudding() {
       if (items.length > 75) return;
-      const p = getDomePoint(0.22, 0.0, 0.15, 0.07);
+      const p = getDomePoint(0.42, 0.0, 0.15, 0.1);
       const pudding = new THREE.Group();
       const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.3, 28), new THREE.MeshStandardMaterial({ color: 0xf7d46c, roughness: 0.32 }));
       const caramel = new THREE.Mesh(new THREE.CylinderGeometry(0.226, 0.226, 0.055, 28), new THREE.MeshStandardMaterial({ color: 0x7a3b12, roughness: 0.26 }));
       caramel.position.y = 0.14;
       pudding.add(body, caramel);
-      pudding.rotation.y = Math.random() * Math.PI * 2;
-      registerItem(pudding, p, { radius: 0.31, halfHeight: 0.15, sink: 0.07, shadowRadius: 0.29, squishStrength: 0.35 });
+      registerItem(pudding, p, { radius: 0.33, halfHeight: 0.15, sink: 0.1, shadowRadius: 0.29, squishStrength: 0.35, maxR: DOME_RADIUS * 0.58 });
     }
 
     function setBase(key) {
@@ -398,16 +366,18 @@
       document.querySelectorAll("#baseRow button").forEach((b) => b.classList.toggle("active", b.dataset.base === key));
     }
 
-    function clearSauces() {
-      Object.values(sauceRings).forEach((entry) => {
-        entry.anims.forEach((a) => { saucesGroup.remove(a.mesh); a.geo.dispose(); });
-      });
-      Object.keys(sauceRings).forEach((k) => delete sauceRings[k]);
-      syncSauceButtons();
-    }
-
     document.querySelectorAll("#baseRow button").forEach((btn) => btn.addEventListener("click", () => setBase(btn.dataset.base)));
-    document.querySelectorAll("#sauceRow button").forEach((btn) => btn.addEventListener("click", () => addSauceRing(btn.dataset.sauce)));
+
+    document.querySelectorAll("#sauceRow button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentSauce = btn.dataset.sauce;
+        document.querySelectorAll("#sauceRow button").forEach((b) => b.classList.toggle("active", b === btn));
+        modeHint.textContent = currentSauce === "none"
+          ? "拖曳配料可移動＆推擠｜拖曳空白處轉視角"
+          : `擠醬中（${btn.textContent}）：直接滑過冰碗表面即可淋醬`;
+      });
+    });
+
     document.getElementById("btnAddCube").addEventListener("click", addCube);
     document.getElementById("btnAddPearl").addEventListener("click", addPearl);
     document.getElementById("btnAddTangyuan").addEventListener("click", addTangyuan);
@@ -418,25 +388,22 @@
 
     document.getElementById("btnReset").addEventListener("click", () => {
       toppingsGroup.clear();
+      saucesGroup.clear();
       items.length = 0;
-      clearSauces();
     });
 
     document.getElementById("btnRandom").addEventListener("click", () => {
       toppingsGroup.clear();
+      saucesGroup.clear();
       items.length = 0;
-      clearSauces();
       const baseKeys = Object.keys(BASES);
       setBase(baseKeys[Math.floor(Math.random() * baseKeys.length)]);
-      const sauceKeys = Object.keys(SAUCES);
-      addSauceRing(sauceKeys[Math.floor(Math.random() * sauceKeys.length)]);
       for (let i = 0; i < 4; i++) addCube();
       addPearl();
       addTangyuan();
       addPudding();
     });
 
-    // 拖曳配料（Raycaster）與轉視角
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const dragPlane = new THREE.Plane();
@@ -454,7 +421,28 @@
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     }
 
+    function tryPour(e) {
+      updatePointer(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(ice, false);
+      if (hits.length > 0) {
+        const pt = hits[0].point.clone();
+        dishGroup.worldToLocal(pt);
+        addSauceDot(pt, SAUCES[currentSauce]);
+        return true;
+      }
+      return false;
+    }
+
     renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (currentSauce !== "none") {
+        if (tryPour(e)) {
+          pouring = true;
+          renderer.domElement.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+
       updatePointer(e);
       raycaster.setFromCamera(pointer, camera);
       const meshes = items.map((it) => it.mesh);
@@ -481,6 +469,11 @@
     });
 
     renderer.domElement.addEventListener("pointermove", (e) => {
+      if (pouring && currentSauce !== "none") {
+        tryPour(e);
+        return;
+      }
+
       if (draggedItem) {
         updatePointer(e);
         raycaster.setFromCamera(pointer, camera);
@@ -488,10 +481,9 @@
           localHit.copy(hitPoint);
           dishGroup.worldToLocal(localHit);
           const dist = Math.hypot(localHit.x, localHit.z);
-          const maxR = Math.max(0.1, DOME_RADIUS * 0.92 - draggedItem.radius * 0.4);
-          if (dist > maxR) {
-            localHit.x = (localHit.x / dist) * maxR;
-            localHit.z = (localHit.z / dist) * maxR;
+          if (dist > draggedItem.maxR) {
+            localHit.x = (localHit.x / dist) * draggedItem.maxR;
+            localHit.z = (localHit.z / dist) * draggedItem.maxR;
           }
           draggedItem.x = localHit.x;
           draggedItem.z = localHit.z;
@@ -507,6 +499,8 @@
     });
 
     function releaseDrag() {
+      pouring = false;
+      lastPourPos = null;
       if (draggedItem) {
         draggedItem.vy = -2.2;
         draggedItem = null;
@@ -527,17 +521,14 @@
       renderer.setSize(innerWidth, innerHeight);
     });
 
-    // 互相推擠迭代
     function resolvePush() {
-      const iterations = 3;
-      const maxR = DOME_RADIUS * 0.94;
-      for (let k = 0; k < iterations; k++) {
+      for (let k = 0; k < 3; k++) {
         for (let i = 0; i < items.length; i++) {
           for (let j = i + 1; j < items.length; j++) {
             const a = items[i];
             const b = items[j];
-            let dx = b.x - a.x;
-            let dz = b.z - a.z;
+            const dx = b.x - a.x;
+            const dz = b.z - a.z;
             const dist = Math.hypot(dx, dz) || 0.0001;
             const minDist = (a.radius + b.radius) * 0.88;
             if (dist < minDist) {
@@ -555,32 +546,25 @@
         }
         items.forEach((it) => {
           const d = Math.hypot(it.x, it.z);
-          if (d > maxR) {
-            it.x = (it.x / d) * maxR;
-            it.z = (it.z / d) * maxR;
+          if (d > it.maxR) {
+            it.x = (it.x / d) * it.maxR;
+            it.z = (it.z / d) * it.maxR;
           }
         });
       }
     }
+
+    const upVec = new THREE.Vector3(0, 1, 0);
+    const tmpNormal = new THREE.Vector3();
+    const tmpQuat = new THREE.Quaternion();
 
     let lastTime = performance.now();
     function animate(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (!draggingCamera && !draggedItem) rotY += 0.0025;
+      if (!draggingCamera && !draggedItem && !pouring) rotY += 0.002;
       dishGroup.rotation.y = rotY;
-
-      // 螺旋淋醬逐段繞上去
-      Object.values(sauceRings).forEach((entry) => {
-        entry.anims.forEach((a) => {
-          if (a.progress < 1) {
-            a.progress = Math.min(1, a.progress + dt * 1.45);
-            const eased = 1 - Math.pow(1 - a.progress, 2);
-            a.geo.setDrawRange(0, Math.floor(a.totalIndices * eased));
-          }
-        });
-      });
 
       resolvePush();
 
@@ -589,7 +573,11 @@
         const surfaceY = domeSurfaceY(r);
         const targetY = surfaceY + it.halfHeight - it.sink;
 
+        tmpNormal.set(it.x, Math.max(0.001, surfaceY - DOME_CENTER_Y), it.z).normalize();
+        tmpQuat.setFromUnitVectors(upVec, tmpNormal);
+
         it.shadow.position.set(it.x, surfaceY + 0.012, it.z);
+        it.shadow.quaternion.copy(tmpQuat);
 
         if (it === draggedItem) {
           const liftY = targetY + 0.34;
@@ -597,12 +585,14 @@
           it.mesh.position.z += (it.z - it.mesh.position.z) * Math.min(1, dt * 22);
           it.mesh.position.y += (liftY - it.mesh.position.y) * Math.min(1, dt * 18);
           it.mesh.scale.lerp(new THREE.Vector3(1.12, 1.12, 1.12), Math.min(1, dt * 16));
+          it.mesh.quaternion.slerp(tmpQuat, Math.min(1, dt * 12));
           it.shadow.scale.setScalar(0.75);
           continue;
         }
 
         it.mesh.position.x += (it.x - it.mesh.position.x) * Math.min(1, dt * 16);
         it.mesh.position.z += (it.z - it.mesh.position.z) * Math.min(1, dt * 16);
+        it.mesh.quaternion.slerp(tmpQuat, Math.min(1, dt * 10));
 
         it.vy -= 18 * dt;
         it.mesh.position.y += it.vy * dt;
