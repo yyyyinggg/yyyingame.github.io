@@ -203,7 +203,18 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
+    .tag.test {
+      background: #fef3c7;
+      color: #92400e;
+    }
     .card.soon { opacity: 0.65; border-style: dashed; pointer-events: none; }
+    .card.locked {
+      opacity: 0.72;
+      border-style: dashed;
+      background: #f8fbff;
+      pointer-events: none;
+    }
+    .card.locked:hover { transform: none; border-color: #c7dcfa; }
     .primary-btn {
       padding: 9px 16px;
       border-radius: 10px;
@@ -374,6 +385,16 @@
         url: "./ice.html"
       },
       {
+        id: "ice-3d",
+        cover: "",
+        icon: "🧊",
+        title: "ice 3D 實驗版",
+        desc: "測試中：3D 冰碗視角與配料實驗室。",
+        category: "3D實驗",
+        url: "./ice-3d/index.html",
+        adminOnly: true
+      },
+      {
         id: "game-two",
         cover: "",
         icon: "🎮",
@@ -392,17 +413,6 @@
         url: ""
       }
     ];
-
-    <div class="game-card locked" id="cardIce3D">
-  <div class="game-head">
-    <strong>🍧 ice 3D 實驗版</strong>
-    <span class="status-badge">測試中</span>
-  </div>
-  <p>3D 冰碗與配料實驗室（僅限作者測試）</p>
-  <a class="btn disabled" id="linkIce3D" href="./ice-3d/index.html" aria-disabled="true">
-    🔒 測試中（僅限作者）
-  </a>
-</div>
 
     const categories = ["全部", ...new Set(games.map((g) => g.category))];
     let current = "全部";
@@ -433,6 +443,7 @@
       if (!user) {
         currentNickname = "";
         updateAuthButton();
+        render();
         return;
       }
 
@@ -454,6 +465,7 @@
         currentNickname = googleName;
       }
       updateAuthButton();
+      render();
     });
 
     authOpenBtn.onclick = async () => {
@@ -560,10 +572,13 @@
         return;
       }
 
+      const ownerLoggedIn = isAdmin(currentUser?.uid);
+
       filtered.forEach((g) => {
-        const isReady = Boolean(g.url);
+        const isLockedByOwner = Boolean(g.adminOnly && !ownerLoggedIn);
+        const isReady = Boolean(g.url) && !isLockedByOwner;
         const el = document.createElement(isReady ? "a" : "div");
-        el.className = "card" + (isReady ? "" : " soon");
+        el.className = "card" + (isLockedByOwner ? " locked" : (g.url ? "" : " soon"));
         if (isReady) el.href = g.url;
 
         const cover = document.createElement("div");
@@ -589,8 +604,14 @@
         desc.textContent = g.desc;
 
         const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = isReady ? `${g.category} · 立即遊玩` : "製作中";
+        tag.className = "tag" + (g.adminOnly ? " test" : "");
+        if (g.adminOnly) {
+          tag.textContent = ownerLoggedIn
+            ? `${g.category} · 測試中（作者解鎖）`
+            : "🔒 測試中（僅限作者）";
+        } else {
+          tag.textContent = g.url ? `${g.category} · 立即遊玩` : "製作中";
+        }
 
         body.append(title, desc, tag);
         el.append(cover, body);
@@ -602,3 +623,6 @@
   </script>
 </body>
 </html>
+```[cite: 4]
+
+覆蓋後按強制重整（`Ctrl + Shift + R` / `Cmd + Shift + R`），用你的帳號登入應該就能看到 `ice 3D 實驗版` 解鎖。
