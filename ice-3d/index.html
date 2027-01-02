@@ -106,7 +106,7 @@
 
   <div class="panel">
     <div class="hint">
-      <span id="modeHint">10 層收緊環排｜單放料會卡碗緣，推過外緣才掉出</span>
+      <span id="modeHint">10 層收緊環排｜單放料穩定落地不彈跳，過斜會滑落</span>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="ring-btn" id="btnRingBottom">⭕ 排一圈（第 1 層）</button>
         <button type="button" id="btnRandom">🎲 隨機一碗</button>
@@ -175,7 +175,6 @@
     const DOME_CENTER_Y = 0.78;
     const BOWL_RIM_RADIUS = 1.44;
     const BOWL_RIM_Y = 0.90;
-    // 10 層收緊：第 1、2 層貼碗緣收窄間距，避免階梯斷層
     const RING_RADII = [1.276, 1.245, 1.20, 1.135, 1.05, 0.945, 0.82, 0.67, 0.50, 0.30];
 
     const scene = new THREE.Scene();
@@ -298,18 +297,30 @@
     }) {
       const shadow = addContactShadow(p.x, p.surfaceY, p.z, shadowRadius);
       mesh.traverse((child) => { child.userData.rootMesh = mesh; });
-      mesh.position.set(p.x, p.targetY + (anchored ? 0.1 : 0.45), p.z);
+      mesh.position.set(p.x, p.targetY + (anchored ? 0.08 : 0.35), p.z);
       toppingsGroup.add(mesh);
 
       const item = {
         mesh, shadow, x: p.x, z: p.z, vx: 0, vz: 0,
         radius, halfHeight, sink, vy: 0, squish: 0, squishStrength,
         settled: false, anchored, isRing, stackable, isPudding,
-        fallingOff: false, caughtOnRim: false, stackCount: 0
+        fallingOff: false, caughtOnRim: false, stackCount: 0,
+        restTimer: 0, frozen: false, lockedSupportY: null
       };
       mesh.userData.itemRef = item;
       items.push(item);
       return item;
+    }
+
+    function wakeNearby(x, z, r = 0.32) {
+      for (const it of items) {
+        if (it.isRing || it.fallingOff) continue;
+        if (Math.hypot(it.x - x, it.z - z) < r) {
+          it.frozen = false;
+          it.restTimer = 0;
+          it.lockedSupportY = null;
+        }
+      }
     }
 
     function projectToDome(localPt) {
@@ -378,49 +389,51 @@
       };
     }
 
+    function countFreeItems() {
+      return items.filter((it) => !it.isRing).length;
+    }
+
     function addCube() {
-      if (items.length > 850) return;
+      if (countFreeItems() > 90) return;
       const t = createToppingMesh("cube");
-      registerItem(t.mesh, getDomePoint(0.95, 0.2, t.opts.halfHeight, t.opts.sink), t.opts);
+      registerItem(t.mesh, getDomePoint(0.82, 0.18, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addPearl() {
-      if (items.length > 850) return;
-      for (let i = 0; i < 3; i++) {
+      if (countFreeItems() > 90) return;
+      for (let i = 0; i < 2; i++) {
         const t = createToppingMesh("pearl");
-        registerItem(t.mesh, getDomePoint(1.12, 0.55, t.opts.halfHeight, t.opts.sink), t.opts);
+        registerItem(t.mesh, getDomePoint(0.95, 0.45, t.opts.halfHeight, t.opts.sink), t.opts);
       }
     }
 
     function addTangyuan() {
-      if (items.length > 850) return;
-      for (let i = 0; i < 2; i++) {
-        const t = createToppingMesh("tangyuan");
-        registerItem(t.mesh, getDomePoint(1.02, 0.35, t.opts.halfHeight, t.opts.sink), t.opts);
-      }
+      if (countFreeItems() > 90) return;
+      const t = createToppingMesh("tangyuan");
+      registerItem(t.mesh, getDomePoint(0.88, 0.3, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addNata() {
-      if (items.length > 850) return;
+      if (countFreeItems() > 90) return;
       const t = createToppingMesh("nata");
-      registerItem(t.mesh, getDomePoint(0.95, 0.3, t.opts.halfHeight, t.opts.sink), t.opts);
+      registerItem(t.mesh, getDomePoint(0.85, 0.28, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addGreen() {
-      if (items.length > 850) return;
+      if (countFreeItems() > 90) return;
       const t = createToppingMesh("green");
-      registerItem(t.mesh, getDomePoint(0.95, 0.3, t.opts.halfHeight, t.opts.sink), t.opts);
+      registerItem(t.mesh, getDomePoint(0.85, 0.28, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addScoop() {
-      if (items.length > 850) return;
+      if (countFreeItems() > 90) return;
       const p = getDomePoint(0.32, 0.0, 0.24, 0.14);
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.55 }));
       registerItem(m, p, { radius: 0.27, halfHeight: 0.24, sink: 0.14, shadowRadius: 0.26, squishStrength: 0.32 });
     }
 
     function addPudding() {
-      if (items.length > 850) return;
+      if (countFreeItems() > 90) return;
       const p = getDomePoint(0.34, 0.0, 0.15, 0.12);
       const pudding = new THREE.Group();
       const skirt = new THREE.Mesh(
@@ -454,7 +467,7 @@
       const phase = (layerIdx % 2) * (Math.PI / count);
 
       for (let i = 0; i < count; i++) {
-        if (items.length > 920) break;
+        if (items.length > 980) break;
         const angle = (i / count) * Math.PI * 2 + phase;
         const t = createToppingMesh(currentRingType);
         const x = Math.cos(angle) * ringRadius;
@@ -482,7 +495,7 @@
         currentSauce = btn.dataset.sauce;
         document.querySelectorAll("#sauceRow button").forEach((b) => b.classList.toggle("active", b === btn));
         modeHint.textContent = currentSauce === "none"
-          ? "10 層收緊環排｜單放料會卡碗緣，推過外緣才掉出"
+          ? "10 層收緊環排｜單放料穩定落地不彈跳，過斜會滑落"
           : `擠醬中（${btn.textContent}）：直接滑過冰碗表面即可畫出連續果醬`;
       });
     });
@@ -578,9 +591,13 @@
           draggedItem.settled = false;
           draggedItem.fallingOff = false;
           draggedItem.caughtOnRim = false;
+          draggedItem.frozen = false;
+          draggedItem.lockedSupportY = null;
+          draggedItem.restTimer = 0;
           draggedItem.vy = 0;
           draggedItem.vx = 0;
           draggedItem.vz = 0;
+          wakeNearby(draggedItem.x, draggedItem.z, 0.38);
           const worldPos = new THREE.Vector3();
           draggedItem.mesh.getWorldPosition(worldPos);
           dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), worldPos);
@@ -648,19 +665,23 @@
     });
 
     function getSupportInfo(it, domeY) {
+      if (it.frozen && it.lockedSupportY !== null) {
+        return { supportY: it.lockedSupportY, stackCount: it.stackCount };
+      }
       let bestY = domeY;
       let stackCount = 0;
       if (!it.stackable) return { supportY: bestY, stackCount };
 
       for (const other of items) {
         if (other === it || other.fallingOff) continue;
+        if ((other.stackCount || 0) >= 3 && !other.isRing) continue;
         const d = Math.hypot(it.x - other.x, it.z - other.z);
-        const reach = (it.radius + other.radius) * 0.82;
+        const reach = (it.radius + other.radius) * 0.78;
         if (d < reach) {
-          const otherTop = other.mesh.position.y + other.halfHeight * 0.5;
-          if (otherTop > bestY && otherTop < it.mesh.position.y + it.halfHeight + 0.18) {
+          const otherTop = other.mesh.position.y + other.halfHeight * 0.45;
+          if (otherTop > bestY && otherTop < it.mesh.position.y + it.halfHeight + 0.14) {
             bestY = Math.max(bestY, otherTop);
-            stackCount = Math.max(stackCount, (other.stackCount || 0) + 1);
+            stackCount = Math.min(3, Math.max(stackCount, (other.stackCount || 0) + 1));
           }
         }
       }
@@ -669,7 +690,7 @@
 
     function resolvePhysics(dt) {
       for (const it of items) {
-        if (it === draggedItem || it.anchored || it.isRing || it.fallingOff) continue;
+        if (it === draggedItem || it.anchored || it.isRing || it.fallingOff || it.frozen) continue;
         const r = Math.hypot(it.x, it.z);
         const nx = r > 0.0001 ? it.x / r : 0;
         const nz = r > 0.0001 ? it.z / r : 0;
@@ -689,34 +710,34 @@
           }
         }
 
-        if (r > 0.55 && (!blocked || it.stackCount >= 2)) {
-          const slope = (r - 0.55) * (it.stackCount >= 2 ? 2.6 : 1.35);
+        if (r > 0.72 && (!blocked || it.stackCount >= 2)) {
+          const slope = (r - 0.72) * (it.stackCount >= 2 ? 2.4 : 1.2);
           it.vx += nx * slope * dt;
           it.vz += nz * slope * dt;
         } else if (blocked) {
-          it.vx *= 0.4;
-          it.vz *= 0.4;
+          it.vx *= 0.25;
+          it.vz *= 0.25;
         }
 
-        it.vx *= 0.9;
-        it.vz *= 0.9;
+        it.vx *= 0.85;
+        it.vz *= 0.85;
         it.x += it.vx * dt;
         it.z += it.vz * dt;
 
         const nextR = Math.hypot(it.x, it.z);
-        // 碗緣內側先卡住，避免直接穿過碗壁；推過外緣才掉落
         if (nextR > BOWL_RIM_RADIUS + 0.14) {
           it.fallingOff = true;
+          wakeNearby(it.x, it.z, 0.35);
         } else if (nextR > DOME_RADIUS + 0.02 && it.mesh.position.y <= BOWL_RIM_Y + 0.24) {
           it.caughtOnRim = true;
           it.x = (it.x / nextR) * (DOME_RADIUS + 0.02);
           it.z = (it.z / nextR) * (DOME_RADIUS + 0.02);
-          it.vx *= 0.2;
-          it.vz *= 0.2;
+          it.vx = 0;
+          it.vz = 0;
         }
       }
 
-      const freeItems = items.filter((it) => !it.isRing && !it.fallingOff);
+      const freeItems = items.filter((it) => !it.isRing && !it.fallingOff && !it.frozen);
       for (let k = 0; k < 2; k++) {
         for (let i = 0; i < freeItems.length; i++) {
           for (let j = i + 1; j < freeItems.length; j++) {
@@ -725,19 +746,19 @@
             const dx = b.x - a.x;
             const dz = b.z - a.z;
             const dist = Math.hypot(dx, dz) || 0.0001;
-            const minDist = (a.radius + b.radius) * 0.85;
+            const minDist = (a.radius + b.radius) * 0.86;
             const heightDiff = Math.abs(a.mesh.position.y - b.mesh.position.y);
             if (heightDiff > (a.halfHeight + b.halfHeight) * 0.65) continue;
 
             if (dist < minDist) {
-              const overlap = (minDist - dist) * 0.5;
+              const overlap = (minDist - dist) * 0.45;
               const nx = dx / dist;
               const nz = dz / dist;
               const aFixed = a === draggedItem || a.anchored;
               const bFixed = b === draggedItem || b.anchored;
               if (aFixed && bFixed) continue;
-              const aFactor = aFixed ? 0 : (bFixed ? 1.5 : 1);
-              const bFactor = bFixed ? 0 : (aFixed ? 1.5 : 1);
+              const aFactor = aFixed ? 0 : (bFixed ? 1.4 : 1);
+              const bFactor = bFixed ? 0 : (aFixed ? 1.4 : 1);
               a.x -= nx * overlap * aFactor;
               a.z -= nz * overlap * aFactor;
               b.x += nx * overlap * bFactor;
@@ -792,10 +813,9 @@
 
         const isStacked = !it.isRing && supportY > domeY + 0.03;
         let targetY = isStacked
-          ? supportY + it.halfHeight * (it.isPudding ? 0.35 : 0.55)
+          ? supportY + it.halfHeight * (it.isPudding ? 0.32 : 0.48)
           : domeY + it.halfHeight - it.sink;
 
-        // 卡在碗緣內側時，高度不要低於碗緣凹槽
         if (it.caughtOnRim && !isStacked) {
           targetY = Math.max(targetY, BOWL_RIM_Y + it.halfHeight * 0.65);
         }
@@ -817,6 +837,14 @@
           continue;
         }
 
+        if (it.frozen) {
+          it.mesh.position.x = it.x;
+          it.mesh.position.z = it.z;
+          it.mesh.position.y = targetY;
+          it.mesh.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, dt * 14));
+          continue;
+        }
+
         it.mesh.position.x += (it.x - it.mesh.position.x) * Math.min(1, dt * 16);
         it.mesh.position.z += (it.z - it.mesh.position.z) * Math.min(1, dt * 16);
         it.mesh.quaternion.slerp(isStacked || it.caughtOnRim ? new THREE.Quaternion() : tmpQuat, Math.min(1, dt * 10));
@@ -828,14 +856,24 @@
         it.shadow.scale.setScalar(0.35 + heightRatio * 0.65);
 
         if (it.mesh.position.y <= targetY) {
+          const dy = Math.abs(it.mesh.position.y - targetY);
           it.mesh.position.y = targetY;
-          if (Math.abs(it.vy) > 1.2) {
-            it.squish = Math.min(1, Math.abs(it.vy) * 0.14);
-            it.vy = -it.vy * 0.26;
+          if (Math.abs(it.vy) > 1.8 && !it.settled) {
+            it.squish = Math.min(1, Math.abs(it.vy) * 0.12);
+            it.vy = -it.vy * 0.18;
           } else {
             it.vy = 0;
             it.settled = true;
+            if (!it.isRing && Math.hypot(it.vx, it.vz) < 0.08 && dy < 0.02) {
+              it.restTimer += dt;
+              if (it.restTimer > 0.45) {
+                it.frozen = true;
+                it.lockedSupportY = supportY;
+              }
+            }
           }
+        } else {
+          it.restTimer = 0;
         }
 
         if (it.squish > 0.005) {
