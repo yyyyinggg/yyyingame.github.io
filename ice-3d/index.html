@@ -2,12 +2,76 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>ice 3D 實驗版</title>
   <style>
-    body { margin: 0; background: #f6ead6; font-family: sans-serif; overflow: hidden; }
-    .top { position: fixed; top: 12px; left: 12px; z-index: 10; display: flex; gap: 8px; }
-    a { background: #7a4928; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #f6ead6;
+      font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+      color: #2f1d12;
+      touch-action: none;
+    }
+    .top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .top a {
+      background: #7a4928;
+      color: #fff6e5;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .panel {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 10;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(255, 253, 248, 0.94);
+      border: 2px solid #e5caa3;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 10px 28px rgba(68, 39, 15, 0.14);
+      display: grid;
+      gap: 8px;
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 1.5px solid #ddb886;
+      background: #fff8eb;
+      color: #4d2d15;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button.active {
+      background: #ffe0a3;
+      border-color: #d9770e;
+    }
+    .hint {
+      font-size: 12px;
+      color: #755843;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -15,39 +79,156 @@
     <a href="../ice.html">← 回 2D 冰果室</a>
     <a href="../index.html">回大廳</a>
   </div>
+
+  <div class="panel">
+    <div class="hint">拖曳轉視角、滾輪縮放｜點下面按鈕試裝 3D 冰碗</div>
+    <div class="row" id="baseRow">
+      <button type="button" class="active" data-base="mango">芒果雪花</button>
+      <button type="button" data-base="strawberry">草莓雪花</button>
+      <button type="button" data-base="matcha">宇治抹茶</button>
+      <button type="button" data-base="black">黑糖剉冰</button>
+    </div>
+    <div class="row">
+      <button type="button" id="btnAddCube">+ 芒果丁</button>
+      <button type="button" id="btnAddPearl">+ 珍珠</button>
+      <button type="button" id="btnAddPudding">+ 布丁</button>
+      <button type="button" id="btnReset">清空配料</button>
+    </div>
+  </div>
+
   <script type="module">
     import * as THREE from "https://unpkg.com/three@0.169.0/build/three.module.js";
+
+    const BASES = {
+      mango:      { ice: 0xffe4a3, bowl: 0xfffdf8 },
+      strawberry: { ice: 0xffc2d1, bowl: 0xfffafd },
+      matcha:     { ice: 0xc5dfb0, bowl: 0xf9fcf6 },
+      black:      { ice: 0xc9a37b, bowl: 0xfdf6ea }
+    };
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf6ead6);
-    const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
-    camera.position.set(0, 2.2, 5.2);
-    camera.lookAt(0, 0.4, 0);
 
+    const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    const dir = new THREE.DirectionalLight(0xfff1d6, 1.5);
-    dir.position.set(3, 6, 4);
-    scene.add(dir);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+    const keyLight = new THREE.DirectionalLight(0xfff3dc, 1.5);
+    keyLight.position.set(3, 6, 4);
+    scene.add(keyLight);
 
-    const bowl = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.5, 0.85, 0.9, 32),
-      new THREE.MeshStandardMaterial({ color: 0xfffdf8, roughness: 0.35 })
-    );
-    scene.add(bowl);
+    const dishGroup = new THREE.Group();
+    scene.add(dishGroup);
 
-    const ice = new THREE.Mesh(
-      new THREE.ConeGeometry(1.35, 1.45, 32),
-      new THREE.MeshStandardMaterial({ color: 0xffe4a3, roughness: 0.8 })
-    );
-    ice.position.y = 0.85;
-    scene.add(ice);
+    const bowlMat = new THREE.MeshStandardMaterial({ color: 0xfffdf8, roughness: 0.35 });
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 0.88, 0.9, 36), bowlMat);
+    bowl.position.y = 0.45;
+    dishGroup.add(bowl);
+
+    const iceMat = new THREE.MeshStandardMaterial({ color: 0xffe4a3, roughness: 0.82 });
+    const ice = new THREE.Mesh(new THREE.ConeGeometry(1.38, 1.45, 36), iceMat);
+    ice.position.y = 1.55;
+    dishGroup.add(ice);
+
+    const toppingsGroup = new THREE.Group();
+    dishGroup.add(toppingsGroup);
+
+    function randPos(radius, minY, maxY) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * radius;
+      return {
+        x: Math.cos(a) * r,
+        y: minY + Math.random() * (maxY - minY),
+        z: Math.sin(a) * r
+      };
+    }
+
+    function addCube() {
+      if (toppingsGroup.children.length > 45) return;
+      const p = randPos(0.85, 1.35, 2.05);
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.24, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0xffa41b, roughness: 0.4 })
+      );
+      m.position.set(p.x, p.y, p.z);
+      m.rotation.set(Math.random(), Math.random(), Math.random());
+      toppingsGroup.add(m);
+    }
+
+    function addPearl() {
+      if (toppingsGroup.children.length > 45) return;
+      const p = randPos(1.05, 0.95, 1.35);
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 14, 14),
+        new THREE.MeshStandardMaterial({ color: 0x241611, roughness: 0.25 })
+      );
+      m.position.set(p.x, p.y, p.z);
+      toppingsGroup.add(m);
+    }
+
+    function addPudding() {
+      if (toppingsGroup.children.length > 45) return;
+      const p = randPos(0.45, 2.15, 2.35);
+      const m = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.34, 0.34, 24),
+        new THREE.MeshStandardMaterial({ color: 0xf7d46c, roughness: 0.35 })
+      );
+      m.position.set(p.x, p.y, p.z);
+      toppingsGroup.add(m);
+    }
+
+    document.querySelectorAll("#baseRow button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#baseRow button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cfg = BASES[btn.dataset.base];
+        iceMat.color.setHex(cfg.ice);
+        bowlMat.color.setHex(cfg.bowl);
+      });
+    });
+
+    document.getElementById("btnAddCube").addEventListener("click", addCube);
+    document.getElementById("btnAddPearl").addEventListener("click", addPearl);
+    document.getElementById("btnAddPudding").addEventListener("click", addPudding);
+    document.getElementById("btnReset").addEventListener("click", () => {
+      toppingsGroup.clear();
+    });
+
+    // 簡易拖曳轉視角＋滾輪縮放
+    let dragging = false, lastX = 0, lastY = 0;
+    let rotY = 0.4, rotX = 0.35, distance = 5.6;
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      rotY += (e.clientX - lastX) * 0.01;
+      rotX = Math.max(0.08, Math.min(1.15, rotX + (e.clientY - lastY) * 0.01));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener("wheel", (e) => {
+      distance = Math.max(3.4, Math.min(9.5, distance + e.deltaY * 0.004));
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
 
     function animate() {
-      bowl.rotation.y += 0.008;
-      ice.rotation.y += 0.008;
+      if (!dragging) rotY += 0.004;
+      dishGroup.rotation.y = rotY;
+      camera.position.set(0, Math.sin(rotX) * distance + 0.8, Math.cos(rotX) * distance);
+      camera.lookAt(0, 1.15, 0);
       renderer.render(scene, camera);
       requestAnimationFrame(animate);
     }
