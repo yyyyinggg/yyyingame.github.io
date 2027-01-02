@@ -106,7 +106,7 @@
 
   <div class="panel">
     <div class="hint">
-      <span id="modeHint">7 層超密環排｜單放配料太斜會滑落掉出碗外</span>
+      <span id="modeHint">9 層磚牆交錯環排｜單放料遇料會卡住，堆太高/太斜會掉出</span>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="ring-btn" id="btnRingBottom">⭕ 排一圈（第 1 層）</button>
         <button type="button" id="btnRandom">🎲 隨機一碗</button>
@@ -173,8 +173,8 @@
 
     const DOME_RADIUS = 1.28;
     const DOME_CENTER_Y = 0.78;
-    // 7 層超密排列：從碗緣一路貼到山頂，消掉層與層的橫縫
-    const RING_RADII = [1.275, 1.19, 1.07, 0.92, 0.75, 0.54, 0.30];
+    // 9 層緊密交錯：層間距約 0.115~0.14，消掉縱向與橫向縫隙
+    const RING_RADII = [1.276, 1.21, 1.12, 1.01, 0.88, 0.74, 0.58, 0.41, 0.23];
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 100);
@@ -274,7 +274,7 @@
     function addContactShadow(x, surfaceY, z, radius) {
       const shadow = new THREE.Mesh(
         new THREE.CircleGeometry(radius, 18),
-        new THREE.MeshBasicMaterial({ color: 0x4b2b12, transparent: true, opacity: 0.24, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: 0x4b2b12, transparent: true, opacity: 0.22, depthWrite: false })
       );
       shadow.rotation.x = -Math.PI / 2;
       shadow.position.set(x, surfaceY + 0.012, z);
@@ -296,14 +296,14 @@
     }) {
       const shadow = addContactShadow(p.x, p.surfaceY, p.z, shadowRadius);
       mesh.traverse((child) => { child.userData.rootMesh = mesh; });
-      mesh.position.set(p.x, p.targetY + (anchored ? 0.16 : 0.45), p.z);
+      mesh.position.set(p.x, p.targetY + (anchored ? 0.12 : 0.45), p.z);
       toppingsGroup.add(mesh);
 
       const item = {
         mesh, shadow, x: p.x, z: p.z, vx: 0, vz: 0,
         radius, halfHeight, sink, vy: 0, squish: 0, squishStrength,
         settled: false, anchored, isRing, stackable, isPudding,
-        fallingOff: false
+        fallingOff: false, stackCount: 0
       };
       mesh.userData.itemRef = item;
       items.push(item);
@@ -347,78 +347,78 @@
     function createToppingMesh(type) {
       if (type === "cube") {
         return {
-          mesh: new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.17, 0.17), new THREE.MeshStandardMaterial({ color: 0xffa41b, roughness: 0.36 })),
-          opts: { radius: 0.11, halfHeight: 0.085, sink: 0.055, shadowRadius: 0.13, squishStrength: 0.22 }
+          mesh: new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.145, 0.185), new THREE.MeshStandardMaterial({ color: 0xffa41b, roughness: 0.36 })),
+          opts: { radius: 0.105, halfHeight: 0.072, sink: 0.045, shadowRadius: 0.13, squishStrength: 0.22 }
         };
       }
       if (type === "pearl") {
         return {
-          mesh: new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), new THREE.MeshStandardMaterial({ color: 0x241611, roughness: 0.22 })),
-          opts: { radius: 0.082, halfHeight: 0.08, sink: 0.048, shadowRadius: 0.09, squishStrength: 0.18 }
+          mesh: new THREE.Mesh(new THREE.SphereGeometry(0.086, 16, 16), new THREE.MeshStandardMaterial({ color: 0x241611, roughness: 0.22 })),
+          opts: { radius: 0.084, halfHeight: 0.086, sink: 0.045, shadowRadius: 0.09, squishStrength: 0.18 }
         };
       }
       if (type === "tangyuan") {
         const color = Math.random() > 0.5 ? 0xfff5f7 : 0xffb3c6;
         return {
-          mesh: new THREE.Mesh(new THREE.SphereGeometry(0.092, 16, 16), new THREE.MeshStandardMaterial({ color, roughness: 0.4 })),
-          opts: { radius: 0.095, halfHeight: 0.092, sink: 0.05, shadowRadius: 0.1, squishStrength: 0.24 }
+          mesh: new THREE.Mesh(new THREE.SphereGeometry(0.096, 16, 16), new THREE.MeshStandardMaterial({ color, roughness: 0.4 })),
+          opts: { radius: 0.094, halfHeight: 0.096, sink: 0.048, shadowRadius: 0.1, squishStrength: 0.24 }
         };
       }
       if (type === "nata") {
         return {
-          mesh: new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.14), new THREE.MeshStandardMaterial({ color: 0xf4fcff, roughness: 0.22, transparent: true, opacity: 0.9 })),
-          opts: { radius: 0.105, halfHeight: 0.05, sink: 0.035, shadowRadius: 0.11, squishStrength: 0.18 }
+          mesh: new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.095, 0.16), new THREE.MeshStandardMaterial({ color: 0xf4fcff, roughness: 0.22, transparent: true, opacity: 0.9 })),
+          opts: { radius: 0.1, halfHeight: 0.048, sink: 0.032, shadowRadius: 0.11, squishStrength: 0.18 }
         };
       }
       return {
-        mesh: new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.068, 0.125), new THREE.MeshStandardMaterial({ color: 0x99d95e, roughness: 0.42 })),
-        opts: { radius: 0.11, halfHeight: 0.034, sink: 0.03, shadowRadius: 0.12, squishStrength: 0.16 }
+        mesh: new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.072, 0.145), new THREE.MeshStandardMaterial({ color: 0x99d95e, roughness: 0.42 })),
+        opts: { radius: 0.105, halfHeight: 0.036, sink: 0.028, shadowRadius: 0.12, squishStrength: 0.16 }
       };
     }
 
     function addCube() {
-      if (items.length > 480) return;
+      if (items.length > 750) return;
       const t = createToppingMesh("cube");
-      registerItem(t.mesh, getDomePoint(0.95, 0.16, t.opts.halfHeight, t.opts.sink), t.opts);
+      registerItem(t.mesh, getDomePoint(0.95, 0.2, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addPearl() {
-      if (items.length > 480) return;
+      if (items.length > 750) return;
       for (let i = 0; i < 3; i++) {
         const t = createToppingMesh("pearl");
-        registerItem(t.mesh, getDomePoint(1.1, 0.55, t.opts.halfHeight, t.opts.sink), t.opts);
+        registerItem(t.mesh, getDomePoint(1.12, 0.55, t.opts.halfHeight, t.opts.sink), t.opts);
       }
     }
 
     function addTangyuan() {
-      if (items.length > 480) return;
+      if (items.length > 750) return;
       for (let i = 0; i < 2; i++) {
         const t = createToppingMesh("tangyuan");
-        registerItem(t.mesh, getDomePoint(1.0, 0.35, t.opts.halfHeight, t.opts.sink), t.opts);
+        registerItem(t.mesh, getDomePoint(1.02, 0.35, t.opts.halfHeight, t.opts.sink), t.opts);
       }
     }
 
     function addNata() {
-      if (items.length > 480) return;
+      if (items.length > 750) return;
       const t = createToppingMesh("nata");
       registerItem(t.mesh, getDomePoint(0.95, 0.3, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addGreen() {
-      if (items.length > 480) return;
+      if (items.length > 750) return;
       const t = createToppingMesh("green");
       registerItem(t.mesh, getDomePoint(0.95, 0.3, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addScoop() {
-      if (items.length > 480) return;
+      if (items.length > 750) return;
       const p = getDomePoint(0.32, 0.0, 0.24, 0.14);
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.55 }));
       registerItem(m, p, { radius: 0.27, halfHeight: 0.24, sink: 0.14, shadowRadius: 0.26, squishStrength: 0.32 });
     }
 
     function addPudding() {
-      if (items.length > 480) return;
+      if (items.length > 750) return;
       const p = getDomePoint(0.34, 0.0, 0.15, 0.12);
       const pudding = new THREE.Group();
       const skirt = new THREE.Mesh(
@@ -442,18 +442,18 @@
       });
     }
 
-    // 7 層超密環排：橫向間隔進一步縮小，從碗緣貼到山頂
+    // 9 層磚牆交錯環排：奇數層錯開半格，幾乎無縫
     function addLayerRing() {
       if (ringLayer >= RING_RADII.length) return;
       const layerIdx = ringLayer;
       const ringRadius = RING_RADII[layerIdx];
-      const itemDia = { pearl: 0.135, tangyuan: 0.15, cube: 0.142, nata: 0.138, green: 0.145 }[currentRingType] || 0.145;
+      const itemDia = { pearl: 0.125, tangyuan: 0.138, cube: 0.132, nata: 0.128, green: 0.135 }[currentRingType] || 0.135;
       const circumference = 2 * Math.PI * ringRadius;
-      const count = Math.max(8, Math.floor(circumference / itemDia));
-      const phase = layerIdx * 0.14;
+      const count = Math.max(6, Math.floor(circumference / itemDia));
+      const phase = (layerIdx % 2) * (Math.PI / count);
 
       for (let i = 0; i < count; i++) {
-        if (items.length > 520) break;
+        if (items.length > 820) break;
         const angle = (i / count) * Math.PI * 2 + phase;
         const t = createToppingMesh(currentRingType);
         const x = Math.cos(angle) * ringRadius;
@@ -481,7 +481,7 @@
         currentSauce = btn.dataset.sauce;
         document.querySelectorAll("#sauceRow button").forEach((b) => b.classList.toggle("active", b === btn));
         modeHint.textContent = currentSauce === "none"
-          ? "7 層超密環排｜單放配料太斜會滑落掉出碗外"
+          ? "9 層磚牆交錯環排｜單放料遇料會卡住，堆太高/太斜會掉出"
           : `擠醬中（${btn.textContent}）：直接滑過冰碗表面即可畫出連續果醬`;
       });
     });
@@ -607,7 +607,6 @@
           dishGroup.worldToLocal(localHit);
           draggedItem.x = localHit.x;
           draggedItem.z = localHit.z;
-          // 拖放過的非環排配料不會再被強行黏在邊緣
           if (!draggedItem.isRing) draggedItem.anchored = false;
         }
         return;
@@ -624,7 +623,7 @@
       if (pouring) { pouring = false; endSauceStroke(); }
       if (draggedItem) {
         const r = Math.hypot(draggedItem.x, draggedItem.z);
-        if (!draggedItem.isRing && r > DOME_RADIUS + 0.06) {
+        if (!draggedItem.isRing && r > DOME_RADIUS + 0.08) {
           draggedItem.fallingOff = true;
         }
         draggedItem.vy = -2.2;
@@ -646,42 +645,65 @@
       renderer.setSize(innerWidth, innerHeight);
     });
 
-    function getSupportY(it, domeY) {
+    function getSupportInfo(it, domeY) {
       let bestY = domeY;
-      if (!it.stackable) return bestY;
+      let stackCount = 0;
+      if (!it.stackable) return { supportY: bestY, stackCount };
 
       for (const other of items) {
         if (other === it || other.fallingOff) continue;
         const d = Math.hypot(it.x - other.x, it.z - other.z);
-        const reach = (it.radius + other.radius) * 0.78;
+        const reach = (it.radius + other.radius) * 0.82;
         if (d < reach) {
-          const otherTop = other.mesh.position.y + other.halfHeight * 0.55;
-          if (otherTop > bestY && otherTop < it.mesh.position.y + it.halfHeight + 0.16) {
+          const otherTop = other.mesh.position.y + other.halfHeight * 0.5;
+          if (otherTop > bestY && otherTop < it.mesh.position.y + it.halfHeight + 0.18) {
             bestY = Math.max(bestY, otherTop);
+            stackCount = Math.max(stackCount, (other.stackCount || 0) + 1);
           }
         }
       }
-      return bestY;
+      return { supportY: bestY, stackCount };
     }
 
     function resolvePhysics(dt) {
       for (const it of items) {
         if (it === draggedItem || it.anchored || it.isRing || it.fallingOff) continue;
         const r = Math.hypot(it.x, it.z);
-        // 太斜（離中心 > 0.45）就開始往外滑落，超過碗緣直接掉落
-        if (r > 0.45) {
-          const slope = (r - 0.45) * 2.2;
-          const nx = it.x / (r || 1);
-          const nz = it.z / (r || 1);
+        const nx = r > 0.0001 ? it.x / r : 0;
+        const nz = r > 0.0001 ? it.z / r : 0;
+
+        // 檢查前方/下坡方向是否被其他料擋住
+        let blocked = false;
+        for (const other of items) {
+          if (other === it || other.fallingOff) continue;
+          const dx = other.x - it.x;
+          const dz = other.z - it.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < (it.radius + other.radius) * 1.15) {
+            const dot = (dx * nx + dz * nz) / (dist || 1);
+            if (dot > 0.25 && other.mesh.position.y <= it.mesh.position.y + 0.08) {
+              blocked = true;
+              break;
+            }
+          }
+        }
+
+        // 沒被擋住才往外滑；若堆太高（stackCount >= 2）且在斜邊也會滾掉
+        if (r > 0.55 && (!blocked || it.stackCount >= 2)) {
+          const slope = (r - 0.55) * (it.stackCount >= 2 ? 3.2 : 1.5);
           it.vx += nx * slope * dt;
           it.vz += nz * slope * dt;
+        } else if (blocked) {
+          it.vx *= 0.4;
+          it.vz *= 0.4;
         }
-        it.vx *= 0.94;
-        it.vz *= 0.94;
+
+        it.vx *= 0.9;
+        it.vz *= 0.9;
         it.x += it.vx * dt;
         it.z += it.vz * dt;
 
-        if (Math.hypot(it.x, it.z) > DOME_RADIUS + 0.1) {
+        if (Math.hypot(it.x, it.z) > DOME_RADIUS + 0.12) {
           it.fallingOff = true;
         }
       }
@@ -695,7 +717,7 @@
             const dx = b.x - a.x;
             const dz = b.z - a.z;
             const dist = Math.hypot(dx, dz) || 0.0001;
-            const minDist = (a.radius + b.radius) * 0.82;
+            const minDist = (a.radius + b.radius) * 0.85;
             const heightDiff = Math.abs(a.mesh.position.y - b.mesh.position.y);
             if (heightDiff > (a.halfHeight + b.halfHeight) * 0.65) continue;
 
@@ -735,7 +757,6 @@
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
 
-        // 已經滑出碗緣的配料：自由落體並旋轉掉出畫面，隨後清除
         if (it.fallingOff) {
           it.vy -= 22 * dt;
           it.x += it.vx * dt;
@@ -756,7 +777,11 @@
 
         const r = Math.hypot(it.x, it.z);
         const domeY = domeSurfaceY(r);
-        const supportY = it.isRing ? domeY : getSupportY(it, domeY);
+        const { supportY, stackCount } = it.isRing
+          ? { supportY: domeY, stackCount: 0 }
+          : getSupportInfo(it, domeY);
+        it.stackCount = stackCount;
+
         const isStacked = !it.isRing && supportY > domeY + 0.03;
         const targetY = isStacked
           ? supportY + it.halfHeight * (it.isPudding ? 0.35 : 0.55)
