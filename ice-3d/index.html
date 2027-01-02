@@ -106,7 +106,7 @@
 
   <div class="panel">
     <div class="hint">
-      <span id="modeHint">10 層收緊環排｜冰淇淋不卡圈料，單料計算已加速</span>
+      <span id="modeHint">10 層收緊環排｜Q 彈融合回彈，大料邊緣有緩衝</span>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="ring-btn" id="btnRingBottom">⭕ 排一圈（第 1 層）</button>
         <button type="button" id="btnRandom">🎲 隨機一碗</button>
@@ -288,7 +288,7 @@
       halfHeight = 0.1,
       sink = 0.04,
       shadowRadius = 0.18,
-      squishStrength = 0.28,
+      squishStrength = 0.34,
       anchored = false,
       isRing = false,
       stackable = true,
@@ -302,9 +302,12 @@
 
       const item = {
         mesh, shadow, x: p.x, z: p.z, vx: 0, vz: 0,
-        radius, halfHeight, sink, vy: 0, squish: 0, squishStrength,
-        settled: false, anchored, isRing, stackable, isPudding, isBig,
-        fallingOff: false, stackCount: 0,
+        radius, halfHeight, sink, vy: 0,
+        squish: 0.35, squishVel: 0, squishStrength,
+        wobblePhase: Math.random() * Math.PI * 2,
+        blendFactor: 0,
+        anchored, isRing, stackable, isPudding, isBig,
+        fallingOff: false, stackCount: 0, bigSlideTimer: 0,
         restTimer: 0, frozen: false, lockedY: null
       };
       mesh.userData.itemRef = item;
@@ -319,6 +322,7 @@
           it.frozen = false;
           it.lockedY = null;
           it.restTimer = 0;
+          it.squishVel += 1.6;
         }
       }
     }
@@ -328,6 +332,7 @@
       it.fallingOff = true;
       it.frozen = false;
       it.lockedY = null;
+      it.bigSlideTimer = 0;
       const r = Math.hypot(it.x, it.z) || 0.001;
       const nx = it.x / r;
       const nz = it.z / r;
@@ -374,32 +379,32 @@
     function createToppingMesh(type) {
       if (type === "cube") {
         return {
-          mesh: new THREE.Mesh(new THREE.BoxGeometry(0.195, 0.165, 0.195), new THREE.MeshStandardMaterial({ color: 0xffa41b, roughness: 0.36 })),
-          opts: { radius: 0.105, halfHeight: 0.082, sink: 0.045, shadowRadius: 0.13, squishStrength: 0.22 }
+          mesh: new THREE.Mesh(new THREE.BoxGeometry(0.195, 0.165, 0.195), new THREE.MeshStandardMaterial({ color: 0xffa41b, roughness: 0.34 })),
+          opts: { radius: 0.105, halfHeight: 0.082, sink: 0.052, shadowRadius: 0.13, squishStrength: 0.28 }
         };
       }
       if (type === "pearl") {
         return {
-          mesh: new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 16), new THREE.MeshStandardMaterial({ color: 0x241611, roughness: 0.22 })),
-          opts: { radius: 0.084, halfHeight: 0.088, sink: 0.045, shadowRadius: 0.09, squishStrength: 0.18 }
+          mesh: new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 16), new THREE.MeshStandardMaterial({ color: 0x241611, roughness: 0.2 })),
+          opts: { radius: 0.084, halfHeight: 0.088, sink: 0.052, shadowRadius: 0.09, squishStrength: 0.24 }
         };
       }
       if (type === "tangyuan") {
         const color = Math.random() > 0.5 ? 0xfff5f7 : 0xffb3c6;
         return {
-          mesh: new THREE.Mesh(new THREE.SphereGeometry(0.098, 16, 16), new THREE.MeshStandardMaterial({ color, roughness: 0.4 })),
-          opts: { radius: 0.094, halfHeight: 0.098, sink: 0.048, shadowRadius: 0.1, squishStrength: 0.24 }
+          mesh: new THREE.Mesh(new THREE.SphereGeometry(0.098, 16, 16), new THREE.MeshStandardMaterial({ color, roughness: 0.36 })),
+          opts: { radius: 0.094, halfHeight: 0.098, sink: 0.055, shadowRadius: 0.1, squishStrength: 0.32 }
         };
       }
       if (type === "nata") {
         return {
-          mesh: new THREE.Mesh(new THREE.BoxGeometry(0.175, 0.12, 0.175), new THREE.MeshStandardMaterial({ color: 0xf4fcff, roughness: 0.22, transparent: true, opacity: 0.9 })),
-          opts: { radius: 0.1, halfHeight: 0.06, sink: 0.032, shadowRadius: 0.11, squishStrength: 0.18 }
+          mesh: new THREE.Mesh(new THREE.BoxGeometry(0.175, 0.12, 0.175), new THREE.MeshStandardMaterial({ color: 0xf4fcff, roughness: 0.2, transparent: true, opacity: 0.9 })),
+          opts: { radius: 0.1, halfHeight: 0.06, sink: 0.038, shadowRadius: 0.11, squishStrength: 0.24 }
         };
       }
       return {
-        mesh: new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.1, 0.16), new THREE.MeshStandardMaterial({ color: 0x99d95e, roughness: 0.42 })),
-        opts: { radius: 0.105, halfHeight: 0.05, sink: 0.028, shadowRadius: 0.12, squishStrength: 0.16 }
+        mesh: new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.1, 0.16), new THREE.MeshStandardMaterial({ color: 0x99d95e, roughness: 0.4 })),
+        opts: { radius: 0.105, halfHeight: 0.05, sink: 0.034, shadowRadius: 0.12, squishStrength: 0.22 }
       };
     }
 
@@ -446,33 +451,33 @@
 
     function addScoop() {
       if (countFreeItems() > 50) return;
-      const p = getDomePoint(0.26, 0.0, 0.24, 0.14);
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.55 }));
-      registerItem(m, p, { radius: 0.27, halfHeight: 0.24, sink: 0.14, shadowRadius: 0.26, squishStrength: 0.32, isBig: true });
+      const p = getDomePoint(0.26, 0.0, 0.24, 0.16);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.5 }));
+      registerItem(m, p, { radius: 0.27, halfHeight: 0.24, sink: 0.16, shadowRadius: 0.26, squishStrength: 0.38, isBig: true });
     }
 
     function addPudding() {
       if (countFreeItems() > 50) return;
-      const p = getDomePoint(0.26, 0.0, 0.15, 0.12);
+      const p = getDomePoint(0.26, 0.0, 0.15, 0.14);
       const pudding = new THREE.Group();
       const skirt = new THREE.Mesh(
         new THREE.CylinderGeometry(0.3, 0.3, 0.1, 28),
-        new THREE.MeshStandardMaterial({ color: 0xf2c956, roughness: 0.38 })
+        new THREE.MeshStandardMaterial({ color: 0xf2c956, roughness: 0.36 })
       );
       skirt.position.y = -0.14;
       const body = new THREE.Mesh(
         new THREE.CylinderGeometry(0.22, 0.3, 0.3, 28),
-        new THREE.MeshStandardMaterial({ color: 0xf7d46c, roughness: 0.32 })
+        new THREE.MeshStandardMaterial({ color: 0xf7d46c, roughness: 0.3 })
       );
       const caramel = new THREE.Mesh(
         new THREE.CylinderGeometry(0.226, 0.226, 0.055, 28),
-        new THREE.MeshStandardMaterial({ color: 0x7a3b12, roughness: 0.26 })
+        new THREE.MeshStandardMaterial({ color: 0x7a3b12, roughness: 0.24 })
       );
       caramel.position.y = 0.14;
       pudding.add(skirt, body, caramel);
       registerItem(pudding, p, {
-        radius: 0.3, halfHeight: 0.15, sink: 0.12,
-        shadowRadius: 0.29, squishStrength: 0.35, isPudding: true, isBig: true
+        radius: 0.3, halfHeight: 0.15, sink: 0.14,
+        shadowRadius: 0.29, squishStrength: 0.4, isPudding: true, isBig: true
       });
     }
 
@@ -492,11 +497,12 @@
           it.frozen = false;
           it.lockedY = null;
           it.restTimer = 0;
+          it.squishVel += 1.4;
           const nx = r > 0.001 ? it.x / r : 1;
           const nz = r > 0.001 ? it.z / r : 0;
           const dir = (it.isBig || r > 0.72) ? 1 : -1;
-          it.vx += nx * 1.6 * dir;
-          it.vz += nz * 1.6 * dir;
+          it.vx += nx * 1.4 * dir;
+          it.vz += nz * 1.4 * dir;
         }
       }
 
@@ -529,7 +535,7 @@
         currentSauce = btn.dataset.sauce;
         document.querySelectorAll("#sauceRow button").forEach((b) => b.classList.toggle("active", b === btn));
         modeHint.textContent = currentSauce === "none"
-          ? "10 層收緊環排｜冰淇淋不卡圈料，單料計算已加速"
+          ? "10 層收緊環排｜Q 彈融合回彈，大料邊緣有緩衝"
           : `擠醬中（${btn.textContent}）：直接滑過冰碗表面即可畫出連續果醬`;
       });
     });
@@ -622,14 +628,15 @@
         const found = items.find((it) => it.mesh === root);
         if (found) {
           draggedItem = found;
-          draggedItem.settled = false;
           draggedItem.fallingOff = false;
           draggedItem.frozen = false;
           draggedItem.lockedY = null;
           draggedItem.restTimer = 0;
+          draggedItem.bigSlideTimer = 0;
           draggedItem.vy = 0;
           draggedItem.vx = 0;
           draggedItem.vz = 0;
+          draggedItem.squishVel += 2.2;
           wakeNearby(draggedItem.x, draggedItem.z, 0.38);
           const worldPos = new THREE.Vector3();
           draggedItem.mesh.getWorldPosition(worldPos);
@@ -678,7 +685,9 @@
         if (!draggedItem.isRing && r > BOWL_RIM_RADIUS + 0.22) {
           startFallOff(draggedItem);
         } else {
-          draggedItem.vy = -1.6;
+          draggedItem.bigSlideTimer = 0;
+          draggedItem.vy = -1.8;
+          draggedItem.squishVel += 2.6;
         }
         draggedItem = null;
       }
@@ -729,29 +738,39 @@
         const nx = r > 0.0001 ? it.x / r : 0;
         const nz = r > 0.0001 ? it.z / r : 0;
 
-        if (it.isBig && (r > 0.68 || r > innerRingR - 0.18)) {
-          it.vx += nx * 5.2 * dt;
-          it.vz += nz * 5.2 * dt;
-          it.x += it.vx * dt;
-          it.z += it.vz * dt;
-          if (Math.hypot(it.x, it.z) > DOME_RADIUS - 0.04) startFallOff(it);
-          continue;
+        // 布丁／冰淇淋：只有真的壓到環排牆或太偏邊且撐不住（> 0.6s）才滑落
+        if (it.isBig) {
+          const touchingRing = r > innerRingR - 0.04;
+          const tooFar = r > 1.06;
+          if (touchingRing || tooFar) {
+            it.bigSlideTimer = (it.bigSlideTimer || 0) + dt;
+            if (it.bigSlideTimer > 0.6) {
+              it.vx += nx * 1.8 * dt;
+              it.vz += nz * 1.8 * dt;
+            }
+          } else {
+            it.bigSlideTimer = 0;
+          }
         }
 
         let blocked = false;
+        let nearCount = 0;
         for (const other of freeItems) {
           if (other === it) continue;
           const dx = other.x - it.x;
           const dz = other.z - it.z;
           const dist = Math.hypot(dx, dz);
-          const minSep = (it.radius + other.radius) * 0.86;
+          const minSep = (it.radius + other.radius) * 0.84;
+
+          if (dist < (it.radius + other.radius) * 1.35) nearCount += 1;
 
           if (dist < minSep && dist > 0.0001) {
             const heightDiff = Math.abs(it.mesh.position.y - other.mesh.position.y);
             if (heightDiff < (it.halfHeight + other.halfHeight) * 0.65) {
-              const overlap = (minSep - dist) * 0.4;
+              const overlap = (minSep - dist) * 0.36;
               it.x -= (dx / dist) * overlap;
               it.z -= (dz / dist) * overlap;
+              it.squishVel += 0.6;
             }
           }
 
@@ -763,13 +782,17 @@
           }
         }
 
-        if (r > 0.78 && (!blocked || it.stackCount >= 2)) {
+        // 靠在一起時的柔化融合感（微膨脹＋輕微吸附）
+        const targetBlend = Math.min(1, nearCount * 0.28);
+        it.blendFactor += (targetBlend - it.blendFactor) * Math.min(1, dt * 6);
+
+        if (!it.isBig && r > 0.78 && (!blocked || it.stackCount >= 2)) {
           const slope = (r - 0.78) * (it.stackCount >= 2 ? 2.2 : 1.0);
           it.vx += nx * slope * dt;
           it.vz += nz * slope * dt;
         } else if (blocked) {
-          it.vx *= 0.2;
-          it.vz *= 0.2;
+          it.vx *= 0.25;
+          it.vz *= 0.25;
         }
 
         it.vx *= 0.82;
@@ -842,12 +865,27 @@
         it.shadow.position.set(it.x, supportY + 0.012, it.z);
         it.shadow.quaternion.copy(isStacked ? new THREE.Quaternion() : tmpQuat);
 
+        // Q 彈彈簧求解（阻尼振盪，落地跟被推都會有果凍感）
+        const springK = 150;
+        const damping = 12;
+        const accel = -springK * it.squish - damping * it.squishVel;
+        it.squishVel += accel * dt;
+        it.squish += it.squishVel * dt;
+        it.wobblePhase += dt * 3.2;
+
+        const jellyAmp = it.squish * it.squishStrength;
+        const softMerge = it.isRing ? 0.025 : it.blendFactor * 0.065;
+        const breath = Math.sin(it.wobblePhase) * 0.015 * (it.isRing ? 0.4 : 1);
+        const sx = 1 + jellyAmp + softMerge + breath;
+        const sy = Math.max(0.68, 1 - jellyAmp * 0.85 - softMerge * 0.35 - breath * 0.6);
+        const sz = 1 + jellyAmp + softMerge + breath;
+
         if (it === draggedItem) {
           const liftY = targetY + 0.34;
           it.mesh.position.x += (it.x - it.mesh.position.x) * Math.min(1, dt * 22);
           it.mesh.position.z += (it.z - it.mesh.position.z) * Math.min(1, dt * 22);
           it.mesh.position.y += (liftY - it.mesh.position.y) * Math.min(1, dt * 18);
-          it.mesh.scale.lerp(new THREE.Vector3(1.12, 1.12, 1.12), Math.min(1, dt * 16));
+          it.mesh.scale.lerp(new THREE.Vector3(1.14, 1.06, 1.14), Math.min(1, dt * 16));
           it.mesh.quaternion.slerp(isStacked ? new THREE.Quaternion() : tmpQuat, Math.min(1, dt * 12));
           it.shadow.scale.setScalar(0.75);
           continue;
@@ -857,7 +895,7 @@
           it.mesh.position.x = it.x;
           it.mesh.position.z = it.z;
           it.mesh.position.y = it.lockedY;
-          it.mesh.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, dt * 14));
+          it.mesh.scale.lerp(new THREE.Vector3(sx, sy, sz), Math.min(1, dt * 10));
           continue;
         }
 
@@ -874,15 +912,14 @@
         if (it.mesh.position.y <= targetY) {
           const dy = Math.abs(it.mesh.position.y - targetY);
           it.mesh.position.y = targetY;
-          if (Math.abs(it.vy) > 2.2 && !it.settled) {
-            it.squish = Math.min(1, Math.abs(it.vy) * 0.1);
-            it.vy = -it.vy * 0.12;
+          if (Math.abs(it.vy) > 1.8) {
+            it.squishVel += Math.min(6, Math.abs(it.vy) * 1.4);
+            it.vy = -it.vy * 0.16;
           } else {
             it.vy = 0;
-            it.settled = true;
             if (!it.isRing && Math.hypot(it.vx, it.vz) < 0.06 && dy < 0.025) {
               it.restTimer += dt;
-              if (it.restTimer > 0.35) {
+              if (it.restTimer > 0.45) {
                 it.frozen = true;
                 it.lockedY = targetY;
               }
@@ -892,13 +929,7 @@
           it.restTimer = 0;
         }
 
-        if (it.squish > 0.005) {
-          const s = Math.sin(it.squish * Math.PI) * it.squishStrength;
-          it.mesh.scale.set(1 + s, 1 - s * 0.85, 1 + s);
-          it.squish = Math.max(0, it.squish - dt * 2.8);
-        } else {
-          it.mesh.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, dt * 14));
-        }
+        it.mesh.scale.lerp(new THREE.Vector3(sx, sy, sz), Math.min(1, dt * 14));
       }
 
       camera.position.set(0, Math.sin(rotX) * distance + 0.75, Math.cos(rotX) * distance);
