@@ -106,7 +106,7 @@
 
   <div class="panel">
     <div class="hint">
-      <span id="modeHint">10 層收緊環排｜布丁拱過碗緣才掉，珍珠湯圓不卡邊抖動</span>
+      <span id="modeHint">10 層收緊環排｜冰淇淋不卡圈料，單料計算已加速</span>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="ring-btn" id="btnRingBottom">⭕ 排一圈（第 1 層）</button>
         <button type="button" id="btnRandom">🎲 隨機一碗</button>
@@ -331,7 +331,6 @@
       const r = Math.hypot(it.x, it.z) || 0.001;
       const nx = it.x / r;
       const nz = it.z / r;
-      // 先向外拱過碗緣再往下掉，避免穿冰
       it.vx = Math.max(it.vx, 0) * 0.4 + nx * 1.8;
       it.vz = Math.max(it.vz, 0) * 0.4 + nz * 1.8;
       it.vy = Math.max(it.vy, 1.4);
@@ -408,14 +407,19 @@
       return items.filter((it) => !it.isRing).length;
     }
 
+    function getInnermostRingRadius() {
+      if (ringLayer === 0) return Infinity;
+      return RING_RADII[ringLayer - 1];
+    }
+
     function addCube() {
-      if (countFreeItems() > 90) return;
+      if (countFreeItems() > 50) return;
       const t = createToppingMesh("cube");
       registerItem(t.mesh, getDomePoint(0.75, 0.15, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addPearl() {
-      if (countFreeItems() > 90) return;
+      if (countFreeItems() > 50) return;
       for (let i = 0; i < 2; i++) {
         const t = createToppingMesh("pearl");
         registerItem(t.mesh, getDomePoint(0.82, 0.32, t.opts.halfHeight, t.opts.sink), t.opts);
@@ -423,32 +427,32 @@
     }
 
     function addTangyuan() {
-      if (countFreeItems() > 90) return;
+      if (countFreeItems() > 50) return;
       const t = createToppingMesh("tangyuan");
       registerItem(t.mesh, getDomePoint(0.76, 0.24, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addNata() {
-      if (countFreeItems() > 90) return;
+      if (countFreeItems() > 50) return;
       const t = createToppingMesh("nata");
       registerItem(t.mesh, getDomePoint(0.75, 0.25, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addGreen() {
-      if (countFreeItems() > 90) return;
+      if (countFreeItems() > 50) return;
       const t = createToppingMesh("green");
       registerItem(t.mesh, getDomePoint(0.75, 0.25, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addScoop() {
-      if (countFreeItems() > 90) return;
+      if (countFreeItems() > 50) return;
       const p = getDomePoint(0.26, 0.0, 0.24, 0.14);
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.55 }));
       registerItem(m, p, { radius: 0.27, halfHeight: 0.24, sink: 0.14, shadowRadius: 0.26, squishStrength: 0.32, isBig: true });
     }
 
     function addPudding() {
-      if (countFreeItems() > 90) return;
+      if (countFreeItems() > 50) return;
       const p = getDomePoint(0.26, 0.0, 0.15, 0.12);
       const pudding = new THREE.Group();
       const skirt = new THREE.Mesh(
@@ -525,7 +529,7 @@
         currentSauce = btn.dataset.sauce;
         document.querySelectorAll("#sauceRow button").forEach((b) => b.classList.toggle("active", b === btn));
         modeHint.textContent = currentSauce === "none"
-          ? "10 層收緊環排｜布丁拱過碗緣才掉，珍珠湯圓不卡邊抖動"
+          ? "10 層收緊環排｜冰淇淋不卡圈料，單料計算已加速"
           : `擠醬中（${btn.textContent}）：直接滑過冰碗表面即可畫出連續果醬`;
       });
     });
@@ -671,7 +675,6 @@
       if (pouring) { pouring = false; endSauceStroke(); }
       if (draggedItem) {
         const r = Math.hypot(draggedItem.x, draggedItem.z);
-        // 只有真的超過碗緣外圈才掉出，不再放手就穿冰
         if (!draggedItem.isRing && r > BOWL_RIM_RADIUS + 0.22) {
           startFallOff(draggedItem);
         } else {
@@ -700,9 +703,9 @@
       let stackCount = 0;
       if (!it.stackable) return { supportY: bestY, stackCount };
 
-      for (const other of items) {
-        if (other === it || other.fallingOff) continue;
-        if ((other.stackCount || 0) >= 3 && !other.isRing) continue;
+      const freeItems = items.filter((o) => !o.isRing && !o.fallingOff && o !== it);
+      for (const other of freeItems) {
+        if ((other.stackCount || 0) >= 3) continue;
         const d = Math.hypot(it.x - other.x, it.z - other.z);
         const reach = (it.radius + other.radius) * 0.78;
         if (d < reach) {
@@ -717,40 +720,42 @@
     }
 
     function resolvePhysics(dt) {
-      for (const it of items) {
-        if (it === draggedItem || it.anchored || it.isRing || it.fallingOff || it.frozen) continue;
+      const freeItems = items.filter((it) => !it.isRing && !it.fallingOff);
+      const innerRingR = getInnermostRingRadius();
+
+      for (const it of freeItems) {
+        if (it === draggedItem || it.anchored || it.frozen) continue;
         const r = Math.hypot(it.x, it.z);
         const nx = r > 0.0001 ? it.x / r : 0;
         const nz = r > 0.0001 ? it.z / r : 0;
 
+        if (it.isBig && (r > 0.68 || r > innerRingR - 0.18)) {
+          it.vx += nx * 5.2 * dt;
+          it.vz += nz * 5.2 * dt;
+          it.x += it.vx * dt;
+          it.z += it.vz * dt;
+          if (Math.hypot(it.x, it.z) > DOME_RADIUS - 0.04) startFallOff(it);
+          continue;
+        }
+
         let blocked = false;
-        for (const other of items) {
-          if (other === it || other.fallingOff) continue;
+        for (const other of freeItems) {
+          if (other === it) continue;
           const dx = other.x - it.x;
           const dz = other.z - it.z;
           const dist = Math.hypot(dx, dz);
-          const minSep = (it.radius + other.radius) * (other.isRing ? 1.05 : 0.86);
+          const minSep = (it.radius + other.radius) * 0.86;
 
           if (dist < minSep && dist > 0.0001) {
-            const ox = dx / dist;
-            const oz = dz / dist;
-            if (other.isRing) {
-              const pushOut = it.isBig || r > 0.82;
-              const dir = pushOut ? 1 : -1;
-              it.x += nx * (minSep - dist) * 0.65 * dir;
-              it.z += nz * (minSep - dist) * 0.65 * dir;
-              blocked = true;
-            } else {
-              const heightDiff = Math.abs(it.mesh.position.y - other.mesh.position.y);
-              if (heightDiff < (it.halfHeight + other.halfHeight) * 0.65) {
-                const overlap = (minSep - dist) * 0.4;
-                it.x -= ox * overlap;
-                it.z -= oz * overlap;
-              }
+            const heightDiff = Math.abs(it.mesh.position.y - other.mesh.position.y);
+            if (heightDiff < (it.halfHeight + other.halfHeight) * 0.65) {
+              const overlap = (minSep - dist) * 0.4;
+              it.x -= (dx / dist) * overlap;
+              it.z -= (dz / dist) * overlap;
             }
           }
 
-          if (dist < (it.radius + other.radius) * 1.15) {
+          if (dist < (it.radius + other.radius) * 1.1) {
             const dot = (dx * nx + dz * nz) / (dist || 1);
             if (dot > 0.25 && other.mesh.position.y <= it.mesh.position.y + 0.08) {
               blocked = true;
@@ -758,11 +763,8 @@
           }
         }
 
-        if (it.isBig && r > 0.85) {
-          it.vx += nx * 3.0 * dt;
-          it.vz += nz * 3.0 * dt;
-        } else if (r > 0.78 && (!blocked || it.stackCount >= 2)) {
-          const slope = (r - 0.78) * (it.stackCount >= 2 ? 2.0 : 1.0);
+        if (r > 0.78 && (!blocked || it.stackCount >= 2)) {
+          const slope = (r - 0.78) * (it.stackCount >= 2 ? 2.2 : 1.0);
           it.vx += nx * slope * dt;
           it.vz += nz * slope * dt;
         } else if (blocked) {
@@ -779,7 +781,6 @@
         if (nextR > BOWL_RIM_RADIUS + 0.22) {
           startFallOff(it);
         } else if (nextR > DOME_RADIUS - 0.02) {
-          // 單向平滑收在圓頂邊緣，不再與碗緣高度回授抖動
           it.x = (it.x / nextR) * (DOME_RADIUS - 0.02);
           it.z = (it.z / nextR) * (DOME_RADIUS - 0.02);
           it.vx = 0;
