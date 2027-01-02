@@ -92,6 +92,10 @@
       border-color: #6b9eff;
       color: #1d4ed8;
     }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
   </style>
 </head>
 <body>
@@ -112,7 +116,7 @@
     <div class="row" id="baseRow">
       <span class="label">冰底</span>
       <button type="button" class="active" data-base="mango">芒果雪花</button>
-      <button type="button" class="active-off" data-base="strawberry">草莓雪花</button>
+      <button type="button" data-base="strawberry">草莓雪花</button>
       <button type="button" data-base="matcha">宇治抹茶</button>
       <button type="button" data-base="black">黑糖剉冰</button>
     </div>
@@ -169,7 +173,7 @@
 
     const DOME_RADIUS = 1.28;
     const DOME_CENTER_Y = 0.78;
-    const RING_RADII = [0.92, 0.64, 0.36]; // 第 1 層底圈 -> 第 2 層 -> 第 3 層往上
+    const RING_RADII = [1.24, 1.06, 0.84, 0.58]; // 從最邊邊一路往上排 4 層
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 100);
@@ -236,15 +240,20 @@
     const items = [];
     let currentSauce = "none";
     let currentRingType = "cube";
-    let ringLayer = 0; // 0: 底圈, 1: 中層, 2: 頂層
+    let ringLayer = 0; // 0~3: 從最邊邊往上排
     let pouring = false;
     let activeStroke = null;
     const modeHint = document.getElementById("modeHint");
     const btnRingBottom = document.getElementById("btnRingBottom");
 
     function updateRingButtonLabel() {
-      const nextLayer = ringLayer % RING_RADII.length;
-      btnRingBottom.textContent = `⭕ 排一圈（第 ${nextLayer + 1} 層）`;
+      if (ringLayer >= RING_RADII.length) {
+        btnRingBottom.textContent = "⭕ 已排滿 4 層";
+        btnRingBottom.disabled = true;
+        return;
+      }
+      btnRingBottom.disabled = false;
+      btnRingBottom.textContent = `⭕ 排一圈（第 ${ringLayer + 1} 層）`;
     }
     updateRingButtonLabel();
 
@@ -365,13 +374,13 @@
     }
 
     function addCube() {
-      if (items.length > 130) return;
+      if (items.length > 180) return;
       const t = createToppingMesh("cube");
       registerItem(t.mesh, getDomePoint(0.84, 0.16, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addPearl() {
-      if (items.length > 130) return;
+      if (items.length > 180) return;
       for (let i = 0; i < 3; i++) {
         const t = createToppingMesh("pearl");
         registerItem(t.mesh, getDomePoint(1.08, 0.62, t.opts.halfHeight, t.opts.sink), t.opts);
@@ -379,7 +388,7 @@
     }
 
     function addTangyuan() {
-      if (items.length > 130) return;
+      if (items.length > 180) return;
       for (let i = 0; i < 2; i++) {
         const t = createToppingMesh("tangyuan");
         registerItem(t.mesh, getDomePoint(0.96, 0.38, t.opts.halfHeight, t.opts.sink), t.opts);
@@ -387,26 +396,26 @@
     }
 
     function addNata() {
-      if (items.length > 130) return;
+      if (items.length > 180) return;
       const t = createToppingMesh("nata");
       registerItem(t.mesh, getDomePoint(0.92, 0.34, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addGreen() {
-      if (items.length > 130) return;
+      if (items.length > 180) return;
       const t = createToppingMesh("green");
       registerItem(t.mesh, getDomePoint(0.9, 0.3, t.opts.halfHeight, t.opts.sink), t.opts);
     }
 
     function addScoop() {
-      if (items.length > 130) return;
+      if (items.length > 180) return;
       const p = getDomePoint(0.32, 0.0, 0.24, 0.11);
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.55 }));
       registerItem(m, p, { radius: 0.28, halfHeight: 0.24, sink: 0.11, shadowRadius: 0.26, squishStrength: 0.32, maxR: DOME_RADIUS * 0.65 });
     }
 
     function addPudding() {
-      if (items.length > 130) return;
+      if (items.length > 180) return;
       const p = getDomePoint(0.38, 0.0, 0.15, 0.1);
       const pudding = new THREE.Group();
       const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.3, 28), new THREE.MeshStandardMaterial({ color: 0xf7d46c, roughness: 0.32 }));
@@ -416,19 +425,24 @@
       registerItem(pudding, p, { radius: 0.33, halfHeight: 0.15, sink: 0.1, shadowRadius: 0.29, squishStrength: 0.35, maxR: DOME_RADIUS * 0.58 });
     }
 
-    // 依目前選的環排料 + 層數往上排一圈（不參與推擠互卡）
+    // 從最邊邊開始往上排 4 層，滿層不重複疊、同點防重疊
     function addLayerRing() {
-      const layerIdx = ringLayer % RING_RADII.length;
+      if (ringLayer >= RING_RADII.length) return;
+      const layerIdx = ringLayer;
       const ringRadius = RING_RADII[layerIdx];
-      const count = layerIdx === 0 ? 14 : (layerIdx === 1 ? 10 : 6);
-      const phase = layerIdx * 0.22;
+      const count = [18, 15, 12, 8][layerIdx];
+      const phase = layerIdx * 0.2;
 
       for (let i = 0; i < count; i++) {
-        if (items.length > 160) break;
+        if (items.length > 180) break;
         const angle = (i / count) * Math.PI * 2 + phase;
         const t = createToppingMesh(currentRingType);
         const x = Math.cos(angle) * ringRadius;
         const z = Math.sin(angle) * ringRadius;
+
+        const tooClose = items.some((it) => Math.hypot(it.x - x, it.z - z) < 0.16);
+        if (tooClose) continue;
+
         const surfaceY = domeSurfaceY(ringRadius);
         const p = { x, z, surfaceY, targetY: surfaceY + t.opts.halfHeight - t.opts.sink };
         registerItem(t.mesh, p, { ...t.opts, anchored: true, isRing: true });
@@ -612,7 +626,6 @@
       renderer.setSize(innerWidth, innerHeight);
     });
 
-    // 邊緣斜坡滑落＋僅對非環排配料做推擠
     function resolvePhysics(dt) {
       for (const it of items) {
         if (it === draggedItem || it.anchored || it.isRing) continue;
